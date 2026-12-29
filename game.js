@@ -364,6 +364,12 @@ function initScenery() {
   const h = window.innerHeight;
   const lvl = LEVELS[currentLevelIdx];
 
+  // Passive ink regeneration when not drawing
+  if (isPlaying && !isDrawing && ink < lvl.inkMax) {
+    ink = Math.min(lvl.inkMax, ink + 12 * dt);
+    inkBarEl.style.width = `${Math.max(0, (ink / lvl.inkMax) * 100)}%`;
+  }
+
   trees = [];
   const treeCount = Math.max(6, Math.floor(w / 180));
   for (let i = 0; i < treeCount; i++) {
@@ -548,6 +554,12 @@ function getTerritoryPct() {
 
 function updateHUD() {
   const lvl = LEVELS[currentLevelIdx];
+
+  // Passive ink regeneration when not drawing
+  if (isPlaying && !isDrawing && ink < lvl.inkMax) {
+    ink = Math.min(lvl.inkMax, ink + 12 * dt);
+    inkBarEl.style.width = `${Math.max(0, (ink / lvl.inkMax) * 100)}%`;
+  }
   const collected = rareSpecimens.length > 0
     ? rareSpecimens.filter((rs) => rs.collected).length
     : ancientRelics.length > 0
@@ -630,7 +642,10 @@ function completeLoop() {
 
   if (newlyCollected > 0) {
     playChime(587.33 + newlyCollected * 80, 0.35, "sine", 0.1);
-    ink = Math.min(LEVELS[currentLevelIdx].inkMax, ink + newlyCollected * 15);
+    ink = Math.min(LEVELS[currentLevelIdx].inkMax, ink + newlyCollected * 20);
+  } else if (areaCm2 > 5) {
+    ink = Math.min(LEVELS[currentLevelIdx].inkMax, ink + 10);
+    playChime(320, 0.15, "triangle", 0.04);
   } else {
     playChime(320, 0.15, "triangle", 0.04);
   }
@@ -719,7 +734,7 @@ function addTrailPoint(x, y) {
     r: 2 + Math.random() * 2.5,
   });
 
-  ink = Math.max(0, ink - dist * 0.045);
+  ink = Math.max(0, ink - dist * 0.015);
   updateHUD();
 
   if (ink <= 0) {
@@ -2341,6 +2356,12 @@ function loop(timestamp) {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const lvl = LEVELS[currentLevelIdx];
+
+  // Passive ink regeneration when not drawing
+  if (isPlaying && !isDrawing && ink < lvl.inkMax) {
+    ink = Math.min(lvl.inkMax, ink + 12 * dt);
+    inkBarEl.style.width = `${Math.max(0, (ink / lvl.inkMax) * 100)}%`;
+  }
 
   // Keyboard Movement (WASD / Arrows + Shift to Run)
   if (isPlaying) {
