@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Herbarium Planimeter — Botanical Strategy Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top Botanical HUD -->
+    <header id="hud-top" class="hud-panel hidden">
+      <div class="hud-brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <div>
+          <h1 class="hud-title">Herbarium Planimeter</h1>
+          <p id="level-subtitle" class="hud-subtitle">Level 1: Sunlit Conservatory</p>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Specimens</span>
+          <span id="specimen-count" class="metric-value">0 / 4</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Survey Ink</span>
+          <div class="ink-bar-wrap">
+            <div id="ink-bar" class="ink-bar-fill"></div>
+          </div>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Last Area</span>
+          <span id="area-readout" class="metric-value">0.0 cm²</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-audio" class="btn-icon" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-reset" class="btn-secondary">Reset</button>
+        <button id="btn-levels" class="btn-secondary">Levels</button>
+      </div>
+    </header>
+
+    <!-- Bottom Controls Hint -->
+    <footer id="hud-bottom" class="hud-panel hidden">
+      <span id="hint-text">
+        Click and drag to trace a closed loop around glowing specimens. Avoid thorns!
+      </span>
+    </footer>
+
+    <!-- Title / Level Select Overlay -->
+    <section id="overlay-menu" class="overlay-backdrop">
+      <div class="modal-card">
+        <div class="modal-badge">Botanical Strategy Adventure</div>
+        <h2 class="modal-title">Herbarium Planimeter</h2>
+        <p class="modal-desc">
+          Wield your brass planimeter to survey, measure, and catalog rare flora across four living biomes.
+          Draw closed loops around specimens to record their area—without touching hazards or running dry of ink.
+        </p>
+
+        <div id="level-grid" class="level-grid">
+          <!-- Populated dynamically by game.js -->
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-start-expedition" class="btn-primary">Begin Expedition</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Complete Modal -->
+    <section id="overlay-complete" class="overlay-backdrop hidden">
+      <div class="modal-card compact">
+        <div class="modal-badge success">Survey Complete</div>
+        <h2 id="complete-title" class="modal-title">Conservatory Cataloged</h2>
+        <p id="complete-stats" class="modal-desc"></p>
+        <div class="modal-footer">
+          <button id="btn-replay" class="btn-secondary">Replay</button>
+          <button id="btn-next-level" class="btn-primary">Next Biome →</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
