@@ -224,7 +224,7 @@ const LEVELS = [
     id: 3,
     name: "Lost Botanical Kingdom",
     biome: "Ancient Royal Garden",
-    hint: "Final Biome: Survey 70% of the Lost Botanical Kingdom across the Magical River!",
+    hint: "Final Mission: Capture 50% territory & collect all 4 Ancient Relics to restore the Kingdom!",
     palette: {
       bgTop: "#0c3336",
       bgMid: "#144d47",
@@ -239,7 +239,7 @@ const LEVELS = [
     },
     wind: { x: 10, y: -3 },
     inkMax: 95,
-    targetTerritory: 70,
+    targetTerritory: 50,
     specimens: [
       { x: 0.18, y: 0.26, name: "Royal Lotus", color: "#ffd166", petals: 9 },
       { x: 0.50, y: 0.22, name: "Crown Orchid", color: "#ff758f", petals: 6 },
@@ -655,8 +655,8 @@ function completeLoop() {
 
   const territoryPct = getTerritoryPct();
   const targetPct = LEVELS[currentLevelIdx].targetTerritory;
-  // Level 2 requires 30% + 3 seeds; Level 3 requires 40% + 4 rare specimens
-  if (currentLevelIdx !== 1 && currentLevelIdx !== 2 && territoryPct >= targetPct) {
+  // Level 2 requires 30% + 3 seeds; Level 3 requires 40% + 4 rare specimens; Level 4 requires 50% + 4 relics
+  if (currentLevelIdx !== 1 && currentLevelIdx !== 2 && currentLevelIdx !== 3 && territoryPct >= targetPct) {
     isPlaying = false;
     saveProgress(currentLevelIdx);
     playChime(783.99, 0.45, "sine", 0.12);
@@ -666,6 +666,7 @@ function completeLoop() {
     overlayComplete.classList.remove("hidden");
   }
   if (currentLevelIdx === 2) checkLevel3Victory();
+  if (currentLevelIdx === 3) checkLevel4Victory();
 }
 
 function checkLevel3Victory() {
@@ -689,6 +690,21 @@ function checkLevel3Victory() {
         r: 3 + Math.random() * 3,
       });
     }
+  }
+}
+
+function checkLevel4Victory() {
+  if (!isPlaying || currentLevelIdx !== 3) return;
+  const territoryPct = getTerritoryPct();
+  const allRelics = ancientRelics.length > 0 && ancientRelics.every((ar) => ar.collected);
+  if (territoryPct >= 50 && allRelics) {
+    isPlaying = false;
+    saveProgress(3);
+    playChime(987.77, 0.55, "sine", 0.13);
+    completeTitle.textContent = "Lost Botanical Kingdom Restored!";
+    completeStats.textContent = `Final Mission Complete! Captured ${territoryPct.toFixed(1)}% territory (Target: 50%) & collected all 4 Ancient Relics!`;
+    btnNextLevel.style.display = "none";
+    overlayComplete.classList.remove("hidden");
   }
 }
 
@@ -759,6 +775,21 @@ window.addEventListener("keydown", (e) => {
       isDrawing = false;
       completeLoop();
     }
+  }
+}
+
+function checkLevel4Victory() {
+  if (!isPlaying || currentLevelIdx !== 3) return;
+  const territoryPct = getTerritoryPct();
+  const allRelics = ancientRelics.length > 0 && ancientRelics.every((ar) => ar.collected);
+  if (territoryPct >= 50 && allRelics) {
+    isPlaying = false;
+    saveProgress(3);
+    playChime(987.77, 0.55, "sine", 0.13);
+    completeTitle.textContent = "Lost Botanical Kingdom Restored!";
+    completeStats.textContent = `Final Mission Complete! Captured ${territoryPct.toFixed(1)}% territory (Target: 50%) & collected all 4 Ancient Relics!`;
+    btnNextLevel.style.display = "none";
+    overlayComplete.classList.remove("hidden");
   }
 });
 
@@ -1887,6 +1918,7 @@ function loop(timestamp) {
           });
         }
         updateHUD();
+        checkLevel4Victory();
       }
       drawAncientRelic(ar, animTime);
     });
