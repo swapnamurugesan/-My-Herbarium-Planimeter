@@ -297,6 +297,7 @@ let restorationAlpha = 0;
 let butterflies = [];
 let level2VictoryTimer = -1;
 let level3VictoryTimer = -1;
+let level4VictoryTimer = -1;
 let lastAreaCm2 = 0;
 let capturedAreaPx = 0;
 let totalLoops = 0;
@@ -525,6 +526,7 @@ function loadLevel(idx, resetStats = true) {
   butterflies = [];
   level2VictoryTimer = -1;
   level3VictoryTimer = -1;
+  level4VictoryTimer = -1;
 
   if (resetStats) {
     ink = lvl.inkMax;
@@ -694,17 +696,36 @@ function checkLevel3Victory() {
 }
 
 function checkLevel4Victory() {
-  if (!isPlaying || currentLevelIdx !== 3) return;
+  if (!isPlaying || currentLevelIdx !== 3 || level4VictoryTimer >= 0) return;
   const territoryPct = getTerritoryPct();
   const allRelics = ancientRelics.length > 0 && ancientRelics.every((ar) => ar.collected);
   if (territoryPct >= 50 && allRelics) {
-    isPlaying = false;
+    level4VictoryTimer = 2.0;
     saveProgress(3);
-    playChime(987.77, 0.55, "sine", 0.13);
-    completeTitle.textContent = "Lost Botanical Kingdom Restored!";
-    completeStats.textContent = `Final Mission Complete! Captured ${territoryPct.toFixed(1)}% territory (Target: 50%) & collected all 4 Ancient Relics!`;
-    btnNextLevel.style.display = "none";
-    overlayComplete.classList.remove("hidden");
+    playChime(987.77, 0.6, "sine", 0.13);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    for (let i = 0; i < 18; i++) {
+      butterflies.push({
+        x: Math.random() * w,
+        y: h * (0.2 + Math.random() * 0.6),
+        vx: (Math.random() - 0.5) * 110,
+        vy: -25 - Math.random() * 40,
+        color: ["#ffd166", "#ff758f", "#80ffdb", "#c77dff"][i % 4],
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+    for (let i = 0; i < 40; i++) {
+      trailSparkles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 100,
+        vy: -25 - Math.random() * 70,
+        life: 1.9,
+        maxLife: 1.9,
+        r: 3 + Math.random() * 3.5,
+      });
+    }
   }
 }
 
@@ -779,17 +800,36 @@ window.addEventListener("keydown", (e) => {
 }
 
 function checkLevel4Victory() {
-  if (!isPlaying || currentLevelIdx !== 3) return;
+  if (!isPlaying || currentLevelIdx !== 3 || level4VictoryTimer >= 0) return;
   const territoryPct = getTerritoryPct();
   const allRelics = ancientRelics.length > 0 && ancientRelics.every((ar) => ar.collected);
   if (territoryPct >= 50 && allRelics) {
-    isPlaying = false;
+    level4VictoryTimer = 2.0;
     saveProgress(3);
-    playChime(987.77, 0.55, "sine", 0.13);
-    completeTitle.textContent = "Lost Botanical Kingdom Restored!";
-    completeStats.textContent = `Final Mission Complete! Captured ${territoryPct.toFixed(1)}% territory (Target: 50%) & collected all 4 Ancient Relics!`;
-    btnNextLevel.style.display = "none";
-    overlayComplete.classList.remove("hidden");
+    playChime(987.77, 0.6, "sine", 0.13);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    for (let i = 0; i < 18; i++) {
+      butterflies.push({
+        x: Math.random() * w,
+        y: h * (0.2 + Math.random() * 0.6),
+        vx: (Math.random() - 0.5) * 110,
+        vy: -25 - Math.random() * 40,
+        color: ["#ffd166", "#ff758f", "#80ffdb", "#c77dff"][i % 4],
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+    for (let i = 0; i < 40; i++) {
+      trailSparkles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 100,
+        vy: -25 - Math.random() * 70,
+        life: 1.9,
+        maxLife: 1.9,
+        r: 3 + Math.random() * 3.5,
+      });
+    }
   }
 });
 
@@ -2055,6 +2095,23 @@ function loop(timestamp) {
       completeTitle.textContent = `${LEVELS[2].name} Mastered!`;
       completeStats.textContent = `Captured ${getTerritoryPct().toFixed(1)}% territory & collected 4/4 rare specimens: ${names}.`;
       btnNextLevel.style.display = "inline-block";
+      overlayComplete.classList.remove("hidden");
+    }
+  }
+
+  if (level4VictoryTimer > 0) {
+    level4VictoryTimer -= dt;
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 209, 102, 0.18)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+    if (level4VictoryTimer <= 0 && isPlaying) {
+      isPlaying = false;
+      const relicNames = ancientRelics.map((ar) => ar.name).join(", ");
+      const finalScore = Math.round(getTerritoryPct() * 100 + lifelines * 250 + ancientRelics.length * 500);
+      completeTitle.textContent = "Lost Botanical Kingdom Restored!";
+      completeStats.textContent = `Final Score: ${finalScore} pts | Territory: ${getTerritoryPct().toFixed(1)}% | Relics (4/4): ${relicNames}.`;
+      btnNextLevel.style.display = "none";
       overlayComplete.classList.remove("hidden");
     }
   }
