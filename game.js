@@ -1,6 +1,7 @@
 /**
  * Herbarium Planimeter — 2D Botanical Strategy Adventure
- * Core HTML5 Canvas Engine + 4 Interactive Biome Levels
+ * Rich Botanical Forest Background, Animated Flora, Patrolling Creatures,
+ * Animated Player Stylus, and 4 Interactive Biome Levels.
  */
 
 const canvas = document.getElementById("gameCanvas");
@@ -54,69 +55,91 @@ function playChime(freq = 523.25, duration = 0.25, type = "sine", vol = 0.08) {
   }
 }
 
-// 4 Unique Biome Levels
+// 4 Unique Biome Levels with Rich Green, Teal & Floral Palettes
 const LEVELS = [
   {
     id: 0,
     name: "Sunlit Conservatory",
-    biome: "Warm Glasshouse",
-    hint: "Trace a closed loop around golden Solaris Ferns & Orchids. Avoid Bramble Thorns!",
+    biome: "Emerald Garden",
+    hint: "Trace a closed loop around glowing specimens. Avoid Bramble Thorns & patrolling Garden Beetles!",
     palette: {
-      bgTop: "#123526",
-      bgBottom: "#0a1e16",
-      accent: "#e9b44c",
-      particle: "rgba(255, 224, 130, 0.55)",
-      trail: "#e9b44c",
+      bgTop: "#0e3b2e",
+      bgMid: "#134e40",
+      bgBottom: "#0a2922",
+      foliageBack: "#114235",
+      foliageMid: "#185947",
+      grass: "#2a7b5e",
+      accent: "#f4b942",
+      particle: "rgba(255, 226, 138, 0.65)",
+      leafColors: ["#4fd19b", "#80ed99", "#f4b942", "#ff8fa3"],
+      trail: "#f4b942",
     },
-    wind: { x: 0, y: 0 },
+    wind: { x: 4, y: 0 },
     inkMax: 100,
     specimens: [
-      { x: 0.25, y: 0.38, name: "Solaris Fern", color: "#f6c957", petals: 7 },
-      { x: 0.72, y: 0.34, name: "Marigold Orchid", color: "#f28b50", petals: 5 },
-      { x: 0.32, y: 0.72, name: "Amber Lotus", color: "#ffd166", petals: 8 },
-      { x: 0.68, y: 0.70, name: "Sunburst Moss", color: "#7be495", petals: 6 },
+      { x: 0.25, y: 0.38, name: "Solaris Fern", color: "#ffd166", petals: 7 },
+      { x: 0.72, y: 0.34, name: "Marigold Orchid", color: "#ff758f", petals: 5 },
+      { x: 0.32, y: 0.72, name: "Amber Lotus", color: "#f4b942", petals: 8 },
+      { x: 0.68, y: 0.70, name: "Sunburst Moss", color: "#64dfdf", petals: 6 },
     ],
     hazards: [
-      { x: 0.50, y: 0.52, r: 28, name: "Bramble Thorn" },
+      { x: 0.50, y: 0.52, r: 26, name: "Bramble Thorn" },
       { x: 0.16, y: 0.58, r: 22, name: "Bramble Thorn" },
+    ],
+    enemies: [
+      { x1: 0.35, y1: 0.32, x2: 0.62, y2: 0.44, speed: 0.35, detectR: 54, bodyR: 13, color: "#ff6b6b", name: "Thorn Beetle" },
+      { x1: 0.45, y1: 0.76, x2: 0.58, y2: 0.62, speed: 0.42, detectR: 50, bodyR: 12, color: "#ff8fa3", name: "Pollen Wasp" },
     ],
   },
   {
     id: 1,
     name: "Misty Cloudforest",
-    biome: "Highland Canopy",
-    hint: "Drifting mist obscures the canopy. Enclose Dewdrop Pitchers cleanly to conserve ink.",
+    biome: "Teal Highland Canopy",
+    hint: "Drifting mist & patrolling Mist Sprites! Enclose Dewdrop Pitchers cleanly to conserve ink.",
     palette: {
-      bgTop: "#163a3d",
-      bgBottom: "#0c2224",
+      bgTop: "#0d3b42",
+      bgMid: "#125159",
+      bgBottom: "#09282e",
+      foliageBack: "#0f434a",
+      foliageMid: "#175e66",
+      grass: "#268285",
       accent: "#5ce1e6",
-      particle: "rgba(180, 240, 245, 0.4)",
+      particle: "rgba(180, 248, 255, 0.5)",
+      leafColors: ["#5ce1e6", "#72efdd", "#4fd19b", "#a8f9ff"],
       trail: "#5ce1e6",
     },
-    wind: { x: 8, y: 2 },
+    wind: { x: 10, y: 2 },
     inkMax: 90,
     specimens: [
       { x: 0.22, y: 0.32, name: "Dewdrop Pitcher", color: "#5ce1e6", petals: 6 },
       { x: 0.52, y: 0.28, name: "Mist Bromeliad", color: "#72efdd", petals: 7 },
-      { x: 0.78, y: 0.52, name: "Cloud Lichen", color: "#a8f9ff", petals: 5 },
+      { x: 0.78, y: 0.52, name: "Cloud Lichen", color: "#ff9ebb", petals: 5 },
       { x: 0.42, y: 0.74, name: "Emerald Epiphyte", color: "#4fd19b", petals: 8 },
     ],
     hazards: [
-      { x: 0.36, y: 0.50, r: 26, name: "Spore Nettle" },
-      { x: 0.64, y: 0.68, r: 26, name: "Spore Nettle" },
-      { x: 0.76, y: 0.28, r: 22, name: "Spore Nettle" },
+      { x: 0.36, y: 0.50, r: 24, name: "Spore Nettle" },
+      { x: 0.64, y: 0.68, r: 24, name: "Spore Nettle" },
+    ],
+    enemies: [
+      { x1: 0.28, y1: 0.45, x2: 0.66, y2: 0.36, speed: 0.4, detectR: 56, bodyR: 13, color: "#ff758f", name: "Mist Sprite" },
+      { x1: 0.56, y1: 0.78, x2: 0.76, y2: 0.62, speed: 0.48, detectR: 52, bodyR: 12, color: "#ffb703", name: "Canopy Mantis" },
     ],
   },
   {
     id: 2,
     name: "Bioluminescent Cavern",
-    biome: "Subterranean Grotto",
-    hint: "Lumina Spores pulse in the dark. Survey all 5 glowing fungi without touching Obsidian Spikes.",
+    biome: "Teal & Violet Grotto",
+    hint: "Lumina Spores pulse in the dark. Survey all 5 glowing fungi while dodging Grotto Moths.",
     palette: {
-      bgTop: "#131c38",
-      bgBottom: "#090d1c",
-      accent: "#a682ff",
-      particle: "rgba(166, 130, 255, 0.5)",
+      bgTop: "#0e2938",
+      bgMid: "#13364a",
+      bgBottom: "#081724",
+      foliageBack: "#102e40",
+      foliageMid: "#164259",
+      grass: "#1f6173",
+      accent: "#c77dff",
+      particle: "rgba(180, 140, 255, 0.55)",
+      leafColors: ["#c77dff", "#56cfe1", "#80ffdb", "#e0aaff"],
       trail: "#c77dff",
     },
     wind: { x: -6, y: 4 },
@@ -126,27 +149,35 @@ const LEVELS = [
       { x: 0.50, y: 0.25, name: "Azure Mycelium", color: "#56cfe1", petals: 7 },
       { x: 0.80, y: 0.36, name: "Violet Morel", color: "#e0aaff", petals: 5 },
       { x: 0.28, y: 0.72, name: "Glow Truffle", color: "#80ffdb", petals: 8 },
-      { x: 0.72, y: 0.74, name: "Starlight Fungi", color: "#f72585", petals: 6 },
+      { x: 0.72, y: 0.74, name: "Starlight Fungi", color: "#ff758f", petals: 6 },
     ],
     hazards: [
-      { x: 0.38, y: 0.48, r: 26, name: "Obsidian Spike" },
-      { x: 0.62, y: 0.50, r: 26, name: "Obsidian Spike" },
-      { x: 0.50, y: 0.76, r: 24, name: "Obsidian Spike" },
+      { x: 0.38, y: 0.48, r: 24, name: "Obsidian Spike" },
+      { x: 0.62, y: 0.50, r: 24, name: "Obsidian Spike" },
+    ],
+    enemies: [
+      { x1: 0.22, y1: 0.52, x2: 0.78, y2: 0.52, speed: 0.32, detectR: 58, bodyR: 14, color: "#f72585", name: "Grotto Moth" },
+      { x1: 0.44, y1: 0.34, x2: 0.56, y2: 0.72, speed: 0.45, detectR: 50, bodyR: 12, color: "#4cc9f0", name: "Spore Crawler" },
     ],
   },
   {
     id: 3,
     name: "Alpine Canopy",
-    biome: "Frostbound Peaks",
-    hint: "Strong alpine gusts gently push your planimeter! Time your loops around Frost Hazards.",
+    biome: "Jade & Frost Peaks",
+    hint: "Strong alpine gusts push your trail! Time your loops around Frost Moths & Ice Briars.",
     palette: {
-      bgTop: "#1b3440",
-      bgBottom: "#0e1d26",
+      bgTop: "#123d3d",
+      bgMid: "#195252",
+      bgBottom: "#0b2629",
+      foliageBack: "#144242",
+      foliageMid: "#1d5c5c",
+      grass: "#2f7d7a",
       accent: "#ffd166",
-      particle: "rgba(235, 248, 255, 0.55)",
+      particle: "rgba(235, 250, 255, 0.6)",
+      leafColors: ["#80ffdb", "#ffd166", "#ff758f", "#f8f9fa"],
       trail: "#ffd166",
     },
-    wind: { x: 22, y: -6 },
+    wind: { x: 20, y: -5 },
     inkMax: 80,
     specimens: [
       { x: 0.24, y: 0.30, name: "Edelweiss Crown", color: "#f8f9fa", petals: 9 },
@@ -156,10 +187,12 @@ const LEVELS = [
       { x: 0.75, y: 0.72, name: "Summit Rose", color: "#ff758f", petals: 8 },
     ],
     hazards: [
-      { x: 0.38, y: 0.34, r: 25, name: "Ice Briar" },
-      { x: 0.62, y: 0.38, r: 25, name: "Ice Briar" },
-      { x: 0.38, y: 0.68, r: 25, name: "Ice Briar" },
-      { x: 0.64, y: 0.66, r: 25, name: "Ice Briar" },
+      { x: 0.38, y: 0.34, r: 23, name: "Ice Briar" },
+      { x: 0.62, y: 0.66, r: 23, name: "Ice Briar" },
+    ],
+    enemies: [
+      { x1: 0.25, y1: 0.48, x2: 0.75, y2: 0.40, speed: 0.44, detectR: 56, bodyR: 13, color: "#ff6b6b", name: "Frost Moth" },
+      { x1: 0.35, y1: 0.70, x2: 0.68, y2: 0.35, speed: 0.38, detectR: 54, bodyR: 13, color: "#ffd166", name: "Glacier Beetle" },
     ],
   },
 ];
@@ -172,12 +205,26 @@ let ink = 100;
 let trail = [];
 let ripples = [];
 let particles = [];
+let floatingLeaves = [];
+let trees = [];
+let grasses = [];
+let bgFlowers = [];
 let specimens = [];
 let hazards = [];
+let enemies = [];
 let lastAreaCm2 = 0;
 let totalLoops = 0;
 let animTime = 0;
 let lastTimestamp = 0;
+
+// Smooth Animated Player Stylus
+const player = {
+  x: window.innerWidth / 2,
+  y: window.innerHeight / 2,
+  targetX: window.innerWidth / 2,
+  targetY: window.innerHeight / 2,
+  angle: 0,
+};
 
 // Resize & HiDPI setup
 function resizeCanvas() {
@@ -188,6 +235,7 @@ function resizeCanvas() {
 }
 window.addEventListener("resize", () => {
   resizeCanvas();
+  initScenery();
   if (isPlaying) loadLevel(currentLevelIdx, false);
 });
 resizeCanvas();
@@ -212,6 +260,62 @@ function renderLevelGrid() {
   });
 }
 renderLevelGrid();
+
+// Initialize Botanical Garden Scenery (Trees, Grasses, Background Flowers, Floating Leaves)
+function initScenery() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const lvl = LEVELS[currentLevelIdx];
+
+  trees = [];
+  const treeCount = Math.max(6, Math.floor(w / 180));
+  for (let i = 0; i < treeCount; i++) {
+    trees.push({
+      x: (i / (treeCount - 1)) * w + (Math.random() - 0.5) * 60,
+      height: h * (0.28 + Math.random() * 0.22),
+      crownR: 55 + Math.random() * 45,
+      swayOffset: Math.random() * Math.PI * 2,
+      layer: i % 2,
+    });
+  }
+
+  grasses = [];
+  const grassCount = Math.max(40, Math.floor(w / 18));
+  for (let i = 0; i < grassCount; i++) {
+    grasses.push({
+      x: (i / grassCount) * w + Math.random() * 14,
+      h: 22 + Math.random() * 34,
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
+
+  bgFlowers = [];
+  const flowerCount = 18;
+  for (let i = 0; i < flowerCount; i++) {
+    bgFlowers.push({
+      x: Math.random() * w,
+      y: h - 14 - Math.random() * 38,
+      r: 4 + Math.random() * 4,
+      color: lvl.palette.leafColors[i % lvl.palette.leafColors.length],
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
+
+  floatingLeaves = [];
+  for (let i = 0; i < 20; i++) {
+    floatingLeaves.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      size: 5 + Math.random() * 6,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 1.8,
+      vx: 12 + Math.random() * 18,
+      vy: 14 + Math.random() * 18,
+      color: lvl.palette.leafColors[i % lvl.palette.leafColors.length],
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
+}
 
 function initParticles(count = 45) {
   particles = [];
@@ -247,6 +351,19 @@ function loadLevel(idx, resetStats = true) {
     py: hz.y * h,
   }));
 
+  enemies = lvl.enemies.map((en, i) => ({
+    ...en,
+    x1px: en.x1 * w,
+    y1px: en.y1 * h,
+    x2px: en.x2 * w,
+    y2px: en.y2 * h,
+    px: en.x1 * w,
+    py: en.y1 * h,
+    t: i * 0.4,
+    dir: 1,
+    alert: 0,
+  }));
+
   if (resetStats) {
     ink = lvl.inkMax;
     lastAreaCm2 = 0;
@@ -255,7 +372,8 @@ function loadLevel(idx, resetStats = true) {
     ripples = [];
   }
 
-  initParticles(50);
+  initScenery();
+  initParticles(48);
   updateHUD();
 }
 
@@ -294,8 +412,17 @@ function pointInPolygon(px, py, pts) {
   return inside;
 }
 
-function spawnRipple(x, y, color) {
-  ripples.push({ x, y, r: 8, maxR: 75, alpha: 0.9, color });
+function spawnRipple(x, y, color, maxR = 75) {
+  ripples.push({ x, y, r: 8, maxR, alpha: 0.9, color });
+}
+
+function disruptTrail(x, y, penalty = 16) {
+  isDrawing = false;
+  trail = [];
+  ink = Math.max(0, ink - penalty);
+  spawnRipple(x, y, "#ff6b6b", 85);
+  playChime(185, 0.28, "sawtooth", 0.08);
+  updateHUD();
 }
 
 function completeLoop() {
@@ -305,7 +432,7 @@ function completeLoop() {
   }
 
   const areaPx = computePolygonArea(trail);
-  const areaCm2 = areaPx / 1200; // Scale pixels to botanical cm²
+  const areaCm2 = areaPx / 1200;
   lastAreaCm2 = areaCm2;
   totalLoops++;
 
@@ -314,7 +441,7 @@ function completeLoop() {
     if (!s.collected && pointInPolygon(s.px, s.py, trail)) {
       s.collected = true;
       newlyCollected++;
-      spawnRipple(s.px, s.py, s.color);
+      spawnRipple(s.px, s.py, s.color, 90);
     }
   });
 
@@ -328,7 +455,6 @@ function completeLoop() {
   trail = [];
   updateHUD();
 
-  // Check win condition
   if (specimens.every((s) => s.collected)) {
     isPlaying = false;
     playChime(783.99, 0.45, "sine", 0.12);
@@ -348,29 +474,38 @@ function getPointerPos(e) {
 }
 
 function startDraw(e) {
+  const pos = getPointerPos(e);
+  player.targetX = pos.x;
+  player.targetY = pos.y;
   if (!isPlaying || ink <= 0) return;
   isDrawing = true;
-  const pos = getPointerPos(e);
   trail = [pos];
 }
 
 function moveDraw(e) {
-  if (!isPlaying || !isDrawing) return;
   const pos = getPointerPos(e);
+  player.targetX = pos.x;
+  player.targetY = pos.y;
+
+  if (!isPlaying || !isDrawing) return;
   const last = trail[trail.length - 1];
   const dist = Math.hypot(pos.x - last.x, pos.y - last.y);
 
   if (dist < 6) return;
 
-  // Check hazard collision
+  // Check static hazard collision
   for (const hz of hazards) {
     if (Math.hypot(pos.x - hz.px, pos.y - hz.py) < hz.r) {
-      isDrawing = false;
-      trail = [];
-      ink = Math.max(0, ink - 18);
-      spawnRipple(hz.px, hz.py, "#e06d53");
-      playChime(180, 0.3, "sawtooth", 0.08);
-      updateHUD();
+      disruptTrail(hz.px, hz.py, 18);
+      return;
+    }
+  }
+
+  // Check patrolling enemy detection zone collision
+  for (const en of enemies) {
+    if (Math.hypot(pos.x - en.px, pos.y - en.py) < en.detectR) {
+      en.alert = 1.0;
+      disruptTrail(en.px, en.py, 16);
       return;
     }
   }
@@ -443,58 +578,99 @@ btnAudio.addEventListener("click", () => {
   btnAudio.textContent = audioEnabled ? "🔊" : "🔇";
 });
 
-// Rendering Helpers
-function drawBackground(lvl, w, h) {
+// Rendering: Colourful Botanical Garden Forest Background
+function drawBackground(lvl, w, h, t) {
   const grad = ctx.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, lvl.palette.bgTop);
+  grad.addColorStop(0.55, lvl.palette.bgMid);
   grad.addColorStop(1, lvl.palette.bgBottom);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle botanical grid lines
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
-  ctx.lineWidth = 1;
-  const step = 64;
-  for (let x = 0; x < w; x += step) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
-    ctx.stroke();
-  }
-  for (let y = 0; y < h; y += step) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
-  }
+  // Sunbeams / Atmospheric light shafts
+  ctx.save();
+  const beamGrad = ctx.createLinearGradient(w * 0.2, 0, w * 0.65, h);
+  beamGrad.addColorStop(0, "rgba(255, 238, 175, 0.09)");
+  beamGrad.addColorStop(1, "rgba(255, 238, 175, 0)");
+  ctx.fillStyle = beamGrad;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.12, 0);
+  ctx.lineTo(w * 0.38, 0);
+  ctx.lineTo(w * 0.72, h);
+  ctx.lineTo(w * 0.34, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 
-  // Sunbeams for Conservatory
-  if (lvl.id === 0) {
+  // Animated Forest Trees (layered silhouettes)
+  trees.forEach((tr) => {
+    const sway = Math.sin(t * 1.1 + tr.swayOffset) * 8;
     ctx.save();
-    const beamGrad = ctx.createLinearGradient(w * 0.2, 0, w * 0.6, h);
-    beamGrad.addColorStop(0, "rgba(255, 232, 160, 0.09)");
-    beamGrad.addColorStop(1, "rgba(255, 232, 160, 0)");
-    ctx.fillStyle = beamGrad;
+    ctx.fillStyle = tr.layer === 0 ? lvl.palette.foliageBack : lvl.palette.foliageMid;
+    ctx.globalAlpha = tr.layer === 0 ? 0.55 : 0.7;
+
+    // Trunk
     ctx.beginPath();
-    ctx.moveTo(w * 0.15, 0);
-    ctx.lineTo(w * 0.42, 0);
-    ctx.lineTo(w * 0.72, h);
-    ctx.lineTo(w * 0.35, h);
+    ctx.moveTo(tr.x - 10, h);
+    ctx.lineTo(tr.x + 10, h);
+    ctx.lineTo(tr.x + 4 + sway * 0.4, h - tr.height);
+    ctx.lineTo(tr.x - 4 + sway * 0.4, h - tr.height);
     ctx.closePath();
     ctx.fill();
+
+    // Layered Canopy
+    ctx.beginPath();
+    ctx.arc(tr.x + sway, h - tr.height, tr.crownR, 0, Math.PI * 2);
+    ctx.arc(tr.x - tr.crownR * 0.55 + sway * 0.8, h - tr.height + 18, tr.crownR * 0.72, 0, Math.PI * 2);
+    ctx.arc(tr.x + tr.crownR * 0.55 + sway * 0.8, h - tr.height + 20, tr.crownR * 0.7, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
-  }
+  });
+
+  // Swaying Grasses along the bottom
+  ctx.save();
+  ctx.strokeStyle = lvl.palette.grass;
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = "round";
+  grasses.forEach((g) => {
+    const tipX = g.x + Math.sin(t * 2.2 + g.phase) * 7;
+    ctx.beginPath();
+    ctx.moveTo(g.x, h);
+    ctx.quadraticCurveTo(g.x, h - g.h * 0.6, tipX, h - g.h);
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  // Animated Background Garden Flowers
+  bgFlowers.forEach((fl) => {
+    const bob = Math.sin(t * 2 + fl.phase) * 2.5;
+    ctx.save();
+    ctx.translate(fl.x + bob * 0.4, fl.y + bob);
+    ctx.fillStyle = fl.color;
+    ctx.globalAlpha = 0.75;
+    for (let i = 0; i < 5; i++) {
+      const a = (Math.PI * 2 * i) / 5 + t * 0.2;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * fl.r * 0.7, Math.sin(a) * fl.r * 0.7, fl.r * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#fff3b0";
+    ctx.beginPath();
+    ctx.arc(0, 0, fl.r * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
 }
 
 function drawSpecimen(s, t) {
-  const sway = Math.sin(t * 2 + s.pulse) * 3;
+  const sway = Math.sin(t * 2.2 + s.pulse) * 3.5;
   ctx.save();
   ctx.translate(s.px, s.py);
 
-  // Glow
-  const glowR = s.collected ? 20 : 34 + Math.sin(t * 3 + s.pulse) * 5;
+  // Glowing Aura
+  const glowR = s.collected ? 22 : 38 + Math.sin(t * 3.2 + s.pulse) * 6;
   const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, glowR);
-  glow.addColorStop(0, s.collected ? "rgba(79, 209, 155, 0.45)" : `${s.color}55`);
+  glow.addColorStop(0, s.collected ? "rgba(79, 209, 155, 0.5)" : `${s.color}66`);
   glow.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = glow;
   ctx.beginPath();
@@ -507,17 +683,17 @@ function drawSpecimen(s, t) {
     ctx.save();
     ctx.rotate((Math.PI * 2 * i) / s.petals);
     ctx.fillStyle = s.collected ? "#4fd19b" : s.color;
-    ctx.globalAlpha = s.collected ? 0.55 : 0.9;
+    ctx.globalAlpha = s.collected ? 0.55 : 0.95;
     ctx.beginPath();
-    ctx.ellipse(0, -11, 5, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -12, 5.5, 12, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
   // Center core
-  ctx.fillStyle = s.collected ? "#f4efe6" : "#132219";
+  ctx.fillStyle = s.collected ? "#f4efe6" : "#102820";
   ctx.beginPath();
-  ctx.arc(0, 0, 5, 0, Math.PI * 2);
+  ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
@@ -526,9 +702,9 @@ function drawSpecimen(s, t) {
 function drawHazard(hz, t) {
   ctx.save();
   ctx.translate(hz.px, hz.py);
-  ctx.rotate(t * 0.35);
+  ctx.rotate(t * 0.4);
 
-  ctx.fillStyle = "rgba(224, 109, 83, 0.18)";
+  ctx.fillStyle = "rgba(224, 109, 83, 0.2)";
   ctx.beginPath();
   ctx.arc(0, 0, hz.r, 0, Math.PI * 2);
   ctx.fill();
@@ -548,6 +724,83 @@ function drawHazard(hz, t) {
   ctx.restore();
 }
 
+// Draw Patrolling Enemy Creature + Visible Detection Zone
+function drawEnemy(en, t) {
+  ctx.save();
+  ctx.translate(en.px, en.py);
+
+  // Visible Detection Zone
+  const pulse = Math.sin(t * 4) * 3;
+  ctx.fillStyle = en.alert > 0.1 ? "rgba(255, 80, 80, 0.24)" : "rgba(255, 107, 107, 0.11)";
+  ctx.beginPath();
+  ctx.arc(0, 0, en.detectR + pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = en.alert > 0.1 ? "rgba(255, 107, 107, 0.85)" : "rgba(255, 140, 140, 0.45)";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  ctx.arc(0, 0, en.detectR + pulse, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Animated Wings
+  const wingFlap = Math.sin(t * 16) * 0.45;
+  ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+  ctx.save();
+  ctx.rotate(wingFlap);
+  ctx.beginPath();
+  ctx.ellipse(-10, -4, 9, 4.5, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.rotate(-wingFlap);
+  ctx.beginPath();
+  ctx.ellipse(10, -4, 9, 4.5, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Creature Body
+  ctx.fillStyle = en.color;
+  ctx.beginPath();
+  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eyes
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(-4, -3, 2.5, 0, Math.PI * 2);
+  ctx.arc(4, -3, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// Draw Animated Player Planimeter Stylus
+function drawPlayerStylus(lvl) {
+  ctx.save();
+  ctx.translate(player.x, player.y);
+
+  // Outer rotating brass ring
+  ctx.rotate(player.angle);
+  ctx.strokeStyle = isDrawing ? lvl.palette.trail : "rgba(244, 239, 230, 0.65)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.arc(0, 0, isDrawing ? 14 : 11, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Center glowing nib
+  ctx.fillStyle = isDrawing ? lvl.palette.trail : "#f4efe6";
+  ctx.beginPath();
+  ctx.arc(0, 0, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
 // Main Animation Loop
 function loop(timestamp) {
   const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
@@ -558,9 +811,35 @@ function loop(timestamp) {
   const h = window.innerHeight;
   const lvl = LEVELS[currentLevelIdx];
 
-  drawBackground(lvl, w, h);
+  // Smoothly animate player stylus toward pointer
+  player.x += (player.targetX - player.x) * Math.min(1, dt * 18);
+  player.y += (player.targetY - player.y) * Math.min(1, dt * 18);
+  player.angle += dt * (isDrawing ? 3.2 : 1.2);
 
-  // Update & draw ambient particles
+  drawBackground(lvl, w, h, animTime);
+
+  // Update & draw floating leaves
+  floatingLeaves.forEach((lf) => {
+    lf.x += (lf.vx + lvl.wind.x * 0.8) * dt;
+    lf.y += (lf.vy + Math.sin(animTime * 2 + lf.phase) * 8) * dt;
+    lf.rot += lf.rotSpeed * dt;
+    if (lf.x > w + 20) lf.x = -20;
+    if (lf.y > h + 20) {
+      lf.y = -20;
+      lf.x = Math.random() * w;
+    }
+    ctx.save();
+    ctx.translate(lf.x, lf.y);
+    ctx.rotate(lf.rot);
+    ctx.fillStyle = lf.color;
+    ctx.globalAlpha = 0.65;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, lf.size, lf.size * 0.48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Update & draw ambient pollen/firefly particles
   ctx.fillStyle = lvl.palette.particle;
   for (const p of particles) {
     p.x += (p.vx + lvl.wind.x * 0.6) * dt;
@@ -575,14 +854,38 @@ function loop(timestamp) {
     ctx.fill();
   }
 
-  // Draw hazards & specimens
+  // Update patrolling enemies
+  enemies.forEach((en) => {
+    en.t += en.speed * dt * en.dir;
+    if (en.t >= 1) {
+      en.t = 1;
+      en.dir = -1;
+    } else if (en.t <= 0) {
+      en.t = 0;
+      en.dir = 1;
+    }
+    // Smooth ease-in-out patrol
+    const smoothT = en.t * en.t * (3 - 2 * en.t);
+    en.px = en.x1px + (en.x2px - en.x1px) * smoothT;
+    en.py = en.y1px + (en.y2px - en.y1px) * smoothT;
+    en.alert = Math.max(0, en.alert - dt * 1.5);
+
+    // Check if player's active trail is hit by moving enemy
+    if (isPlaying && isDrawing && Math.hypot(player.x - en.px, player.y - en.py) < en.detectR) {
+      en.alert = 1.0;
+      disruptTrail(en.px, en.py, 16);
+    }
+  });
+
+  // Draw hazards, specimens, and patrolling enemies
   hazards.forEach((hz) => drawHazard(hz, animTime));
   specimens.forEach((s) => drawSpecimen(s, animTime));
+  enemies.forEach((en) => drawEnemy(en, animTime));
 
   // Draw ripples
   for (let i = ripples.length - 1; i >= 0; i--) {
     const rp = ripples[i];
-    rp.r += 110 * dt;
+    rp.r += 115 * dt;
     rp.alpha -= 1.4 * dt;
     if (rp.alpha <= 0) {
       ripples.splice(i, 1);
@@ -625,7 +928,12 @@ function loop(timestamp) {
     ctx.restore();
   }
 
+  if (isPlaying) {
+    drawPlayerStylus(lvl);
+  }
+
   requestAnimationFrame(loop);
 }
 
+initScenery();
 requestAnimationFrame(loop);
