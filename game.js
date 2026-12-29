@@ -135,6 +135,16 @@ const LEVELS = [
       { x: 0.52, y: 0.82, color: "#c77dff" },
     ],
     gate: { x: 0.50, y: 0.16 },
+    magicalSeeds: [
+      { x: 0.18, y: 0.62, color: "#80ffdb" },
+      { x: 0.82, y: 0.64, color: "#ffd166" },
+      { x: 0.50, y: 0.40, color: "#ff9ebb" },
+    ],
+    plantingSpots: [
+      { x: 0.25, y: 0.84 },
+      { x: 0.50, y: 0.86 },
+      { x: 0.75, y: 0.84 },
+    ],
   },
   {
     id: 2,
@@ -228,6 +238,10 @@ let hazards = [];
 let enemies = [];
 let magicalKeys = [];
 let forestGate = null;
+let magicalSeeds = [];
+let plantingSpots = [];
+let seedsHeld = 0;
+let restorationAlpha = 0;
 let lastAreaCm2 = 0;
 let capturedAreaPx = 0;
 let totalLoops = 0;
@@ -398,6 +412,24 @@ function loadLevel(idx, resetStats = true) {
   forestGate = lvl.gate
     ? { px: lvl.gate.x * w, py: lvl.gate.y * h, openProgress: 0, unlocked: false }
     : null;
+
+  magicalSeeds = (lvl.magicalSeeds || []).map((sd, i) => ({
+    ...sd,
+    px: sd.x * w,
+    py: sd.y * h,
+    collected: false,
+    phase: i * 1.1,
+  }));
+
+  plantingSpots = (lvl.plantingSpots || []).map((sp, i) => ({
+    px: sp.x * w,
+    py: sp.y * h,
+    planted: false,
+    growProgress: 0,
+    phase: i * 0.9,
+  }));
+  seedsHeld = 0;
+  restorationAlpha = 0;
 
   if (resetStats) {
     ink = lvl.inkMax;
@@ -1037,6 +1069,89 @@ function drawForestGate(gate, keysCollected, totalKeys, t) {
   ctx.restore();
 }
 
+// Draw Collectible Magical Seed (Level 2)
+function drawMagicalSeed(sd, t) {
+  if (sd.collected) return;
+  const bob = Math.sin(t * 3.2 + sd.phase) * 3.5;
+  ctx.save();
+  ctx.translate(sd.px, sd.py + bob);
+
+  const glowR = 20 + Math.sin(t * 4 + sd.phase) * 3;
+  const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, glowR);
+  glow.addColorStop(0, `${sd.color}88`);
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = sd.color;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 5, 8, Math.sin(t * 2 + sd.phase) * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// Draw Marked Planting Spot & Growing Magical Tree (Level 2)
+function drawPlantingSpot(sp, t) {
+  ctx.save();
+  ctx.translate(sp.px, sp.py);
+
+  // Marked Soil Ring
+  ctx.strokeStyle = sp.planted ? "#4fd19b" : "rgba(128, 255, 219, 0.55)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.ellipse(0, 4, 18, 8, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (!sp.planted) {
+    ctx.fillStyle = "rgba(128, 255, 219, 0.75)";
+    ctx.font = "600 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("PLANT", 0, -8);
+  } else {
+    const g = sp.growProgress;
+    const trunkH = 42 * g;
+
+    // Growing Trunk
+    ctx.strokeStyle = "#5c3d2e";
+    ctx.lineWidth = 5 * Math.max(0.4, g);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.lineTo(0, -trunkH);
+    ctx.stroke();
+
+    // Growing Canopy & Blooming Flowers
+    if (g > 0.25) {
+      const canopyR = 24 * ((g - 0.25) / 0.75);
+      ctx.fillStyle = "rgba(79, 209, 155, 0.85)";
+      ctx.beginPath();
+      ctx.arc(0, -trunkH - 6, canopyR, 0, Math.PI * 2);
+      ctx.arc(-canopyR * 0.55, -trunkH + 2, canopyR * 0.7, 0, Math.PI * 2);
+      ctx.arc(canopyR * 0.55, -trunkH + 2, canopyR * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Blooming Flowers on Canopy
+      if (g > 0.7) {
+        const flowerAlpha = (g - 0.7) / 0.3;
+        ctx.fillStyle = `rgba(255, 158, 187, ${flowerAlpha})`;
+        for (let i = 0; i < 4; i++) {
+          const a = (Math.PI * 2 * i) / 4 + t * 0.4;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * canopyR * 0.65, -trunkH - 4 + Math.sin(a) * canopyR * 0.5, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  ctx.restore();
+}
+
 // Draw Animated Botanical Explorer (Walking, Running, Turning)
 function drawPlayerExplorer(lvl, t) {
   const bob = player.speedRatio > 0.05 ? Math.abs(Math.sin(player.walkCycle)) * (3 + player.speedRatio * 3) : Math.sin(t * 2.5) * 1.2;
@@ -1265,6 +1380,41 @@ function loop(timestamp) {
         forestGate.openProgress = Math.min(1, forestGate.openProgress + dt * 0.8);
       }
       drawForestGate(forestGate, keysCollected, magicalKeys.length, animTime);
+    }
+  }
+
+  // Level 2 Tree Planting Mission
+  if (magicalSeeds.length > 0) {
+    magicalSeeds.forEach((sd) => {
+      if (isPlaying && !sd.collected && Math.hypot(player.x - sd.px, player.y - sd.py) < 26) {
+        sd.collected = true;
+        seedsHeld++;
+        spawnRipple(sd.px, sd.py, sd.color, 65);
+        playChime(587.33, 0.25, "sine", 0.09);
+      }
+      drawMagicalSeed(sd, animTime);
+    });
+
+    plantingSpots.forEach((sp) => {
+      if (isPlaying && !sp.planted && seedsHeld > 0 && Math.hypot(player.x - sp.px, player.y - sp.py) < 28) {
+        sp.planted = true;
+        seedsHeld--;
+        spawnRipple(sp.px, sp.py, "#4fd19b", 95);
+        playChime(740, 0.35, "sine", 0.11);
+      }
+      if (sp.planted && sp.growProgress < 1) {
+        sp.growProgress = Math.min(1, sp.growProgress + dt * 0.55);
+      }
+      drawPlantingSpot(sp, animTime);
+    });
+
+    // Forest Restoration Effect when all 3 trees are planted
+    if (plantingSpots.length > 0 && plantingSpots.every((sp) => sp.planted && sp.growProgress >= 1)) {
+      restorationAlpha = Math.min(0.22, restorationAlpha + dt * 0.15);
+      ctx.save();
+      ctx.fillStyle = `rgba(128, 255, 219, ${restorationAlpha})`;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
     }
   }
 
