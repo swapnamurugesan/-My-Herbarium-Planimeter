@@ -222,38 +222,39 @@ const LEVELS = [
   },
   {
     id: 3,
-    name: "Alpine Canopy",
-    biome: "Jade & Frost Peaks",
-    hint: "Strong alpine gusts push your trail! Time your loops around Frost Moths & Ice Briars.",
+    name: "Lost Botanical Kingdom",
+    biome: "Ancient Royal Garden",
+    hint: "Final Biome: Survey 70% of the Lost Botanical Kingdom across the Magical River!",
     palette: {
-      bgTop: "#123d3d",
-      bgMid: "#195252",
-      bgBottom: "#0b2629",
-      foliageBack: "#144242",
-      foliageMid: "#1d5c5c",
-      grass: "#2f7d7a",
+      bgTop: "#0c3336",
+      bgMid: "#144d47",
+      bgBottom: "#082422",
+      foliageBack: "#0f3d38",
+      foliageMid: "#185e54",
+      grass: "#2b8a78",
       accent: "#ffd166",
-      particle: "rgba(235, 250, 255, 0.6)",
-      leafColors: ["#80ffdb", "#ffd166", "#ff758f", "#f8f9fa"],
+      particle: "rgba(255, 224, 138, 0.7)",
+      leafColors: ["#ffd166", "#ff758f", "#80ffdb", "#c77dff"],
       trail: "#ffd166",
     },
-    wind: { x: 20, y: -5 },
-    inkMax: 80,
+    wind: { x: 10, y: -3 },
+    inkMax: 95,
     targetTerritory: 70,
     specimens: [
-      { x: 0.24, y: 0.30, name: "Edelweiss Crown", color: "#f8f9fa", petals: 9 },
-      { x: 0.74, y: 0.28, name: "Glacier Gentian", color: "#4cc9f0", petals: 5 },
-      { x: 0.50, y: 0.52, name: "Alpine Saxifrage", color: "#ffd166", petals: 6 },
-      { x: 0.26, y: 0.75, name: "Frost Lichen", color: "#80ffdb", petals: 7 },
-      { x: 0.75, y: 0.72, name: "Summit Rose", color: "#ff758f", petals: 8 },
+      { x: 0.18, y: 0.26, name: "Royal Lotus", color: "#ffd166", petals: 9 },
+      { x: 0.50, y: 0.22, name: "Crown Orchid", color: "#ff758f", petals: 6 },
+      { x: 0.82, y: 0.28, name: "Jade Fern", color: "#80ffdb", petals: 7 },
+      { x: 0.22, y: 0.74, name: "Sunburst Rose", color: "#ff9ebb", petals: 8 },
+      { x: 0.52, y: 0.78, name: "Aether Lily", color: "#c77dff", petals: 6 },
+      { x: 0.80, y: 0.72, name: "Golden Peony", color: "#f4b942", petals: 9 },
     ],
     hazards: [
-      { x: 0.38, y: 0.34, r: 23, name: "Ice Briar" },
-      { x: 0.62, y: 0.66, r: 23, name: "Ice Briar" },
+      { x: 0.35, y: 0.36, r: 22, name: "Ancient Briar" },
+      { x: 0.65, y: 0.64, r: 22, name: "Ancient Briar" },
     ],
     enemies: [
-      { x1: 0.25, y1: 0.48, x2: 0.75, y2: 0.40, speed: 0.44, detectR: 56, bodyR: 13, color: "#ff6b6b", name: "Frost Moth" },
-      { x1: 0.35, y1: 0.70, x2: 0.68, y2: 0.35, speed: 0.38, detectR: 54, bodyR: 13, color: "#ffd166", name: "Glacier Beetle" },
+      { pattern: "orbit", cx: 0.32, cy: 0.52, rx: 0.14, ry: 0.12, speed: 0.75, detectR: 46, warnR: 80, bodyR: 13, color: "#ffd166", name: "Kingdom Guard" },
+      { pattern: "figure8", cx: 0.68, cy: 0.48, rx: 0.15, ry: 0.13, speed: 0.65, detectR: 46, warnR: 80, bodyR: 13, color: "#80ffdb", name: "Royal Keeper" },
     ],
   },
 ];
@@ -288,6 +289,7 @@ let seedsHeld = 0;
 let restorationAlpha = 0;
 let butterflies = [];
 let level2VictoryTimer = -1;
+let level3VictoryTimer = -1;
 let lastAreaCm2 = 0;
 let capturedAreaPx = 0;
 let totalLoops = 0;
@@ -501,6 +503,7 @@ function loadLevel(idx, resetStats = true) {
   restorationAlpha = 0;
   butterflies = [];
   level2VictoryTimer = -1;
+  level3VictoryTimer = -1;
 
   if (resetStats) {
     ink = lvl.inkMax;
@@ -630,17 +633,26 @@ function completeLoop() {
 }
 
 function checkLevel3Victory() {
-  if (!isPlaying || currentLevelIdx !== 2) return;
+  if (!isPlaying || currentLevelIdx !== 2 || level3VictoryTimer >= 0) return;
   const territoryPct = getTerritoryPct();
   const allRare = rareSpecimens.length > 0 && rareSpecimens.every((rs) => rs.collected);
   if (territoryPct >= 40 && allRare) {
-    isPlaying = false;
+    level3VictoryTimer = 1.6;
     saveProgress(2);
     playChime(880, 0.5, "sine", 0.12);
-    completeTitle.textContent = `${LEVELS[2].name} Mastered!`;
-    completeStats.textContent = `Captured ${territoryPct.toFixed(1)}% territory (Target: 40%) and collected all 4 rare specimens!`;
-    btnNextLevel.style.display = "inline-block";
-    overlayComplete.classList.remove("hidden");
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    for (let i = 0; i < 36; i++) {
+      trailSparkles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 90,
+        vy: -20 - Math.random() * 60,
+        life: 1.5,
+        maxLife: 1.5,
+        r: 3 + Math.random() * 3,
+      });
+    }
   }
 }
 
@@ -865,6 +877,43 @@ function drawBackground(lvl, w, h, t) {
       ctx.fill();
       ctx.restore();
     });
+  }
+
+  // Level 4 Lost Botanical Kingdom: Magical Winding River & Animated Wildlife
+  if (lvl.id === 3) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(92, 225, 230, 0.32)";
+    ctx.lineWidth = 34;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.56);
+    ctx.bezierCurveTo(w * 0.32, h * 0.42, w * 0.68, h * 0.68, w, h * 0.48);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(128, 255, 219, 0.45)";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([18, 22]);
+    ctx.lineDashOffset = -t * 45;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.56);
+    ctx.bezierCurveTo(w * 0.32, h * 0.42, w * 0.68, h * 0.68, w, h * 0.48);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Animated Wildlife (Gliding Royal Birds)
+    for (let i = 0; i < 4; i++) {
+      const bx = ((t * 45 + i * 240) % (w + 60)) - 30;
+      const by = h * 0.18 + Math.sin(t * 2 + i * 1.5) * 22 + i * 18;
+      const flap = Math.sin(t * 10 + i) * 5;
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx - 8, by - flap);
+      ctx.quadraticCurveTo(bx - 3, by - 4, bx, by);
+      ctx.quadraticCurveTo(bx + 3, by - 4, bx + 8, by - flap);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   // Animated Forest Trees
@@ -1796,6 +1845,22 @@ function loop(timestamp) {
       isPlaying = false;
       completeTitle.textContent = `${LEVELS[currentLevelIdx].name} Restored!`;
       completeStats.textContent = `All 3 magical trees planted and the Enchanted Elderwood is thriving!`;
+      btnNextLevel.style.display = "inline-block";
+      overlayComplete.classList.remove("hidden");
+    }
+  }
+
+  if (level3VictoryTimer > 0) {
+    level3VictoryTimer -= dt;
+    ctx.save();
+    ctx.fillStyle = "rgba(199, 125, 255, 0.16)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+    if (level3VictoryTimer <= 0 && isPlaying) {
+      isPlaying = false;
+      const names = rareSpecimens.map((rs) => rs.name).join(", ");
+      completeTitle.textContent = `${LEVELS[2].name} Mastered!`;
+      completeStats.textContent = `Captured ${getTerritoryPct().toFixed(1)}% territory & collected 4/4 rare specimens: ${names}.`;
       btnNextLevel.style.display = "inline-block";
       overlayComplete.classList.remove("hidden");
     }
