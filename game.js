@@ -206,6 +206,12 @@ const LEVELS = [
       { x1: 0.22, y1: 0.52, x2: 0.78, y2: 0.52, speed: 0.32, detectR: 58, bodyR: 14, color: "#f72585", name: "Grotto Moth" },
       { x1: 0.44, y1: 0.34, x2: 0.56, y2: 0.72, speed: 0.45, detectR: 50, bodyR: 12, color: "#4cc9f0", name: "Spore Crawler" },
     ],
+    rareSpecimens: [
+      { x: 0.16, y: 0.22, name: "Moonpetal", color: "#80ffdb" },
+      { x: 0.84, y: 0.24, name: "Void Orchid", color: "#c77dff" },
+      { x: 0.18, y: 0.80, name: "Crystal Fern", color: "#56cfe1" },
+      { x: 0.82, y: 0.78, name: "Starlight Lily", color: "#ffd166" },
+    ],
   },
   {
     id: 3,
@@ -259,6 +265,7 @@ let trees = [];
 let grasses = [];
 let bgFlowers = [];
 let specimens = [];
+let rareSpecimens = [];
 let hazards = [];
 let enemies = [];
 let magicalKeys = [];
@@ -413,6 +420,14 @@ function loadLevel(idx, resetStats = true) {
     pulse: Math.random() * Math.PI * 2,
   }));
 
+  rareSpecimens = (lvl.rareSpecimens || []).map((rs, i) => ({
+    ...rs,
+    px: rs.x * w,
+    py: rs.y * h,
+    collected: false,
+    phase: i * 1.2,
+  }));
+
   hazards = lvl.hazards.map((hz) => ({
     ...hz,
     px: hz.x * w,
@@ -490,10 +505,13 @@ function getTerritoryPct() {
 
 function updateHUD() {
   const lvl = LEVELS[currentLevelIdx];
-  const collected = specimens.filter((s) => s.collected).length;
+  const collected = rareSpecimens.length > 0
+    ? rareSpecimens.filter((rs) => rs.collected).length
+    : specimens.filter((s) => s.collected).length;
+  const totalSpecimens = rareSpecimens.length > 0 ? rareSpecimens.length : specimens.length;
   const territoryPct = getTerritoryPct();
   levelSubtitle.textContent = `Level ${currentLevelIdx + 1}: ${lvl.name}`;
-  specimenCountEl.textContent = `${collected} / ${specimens.length}`;
+  specimenCountEl.textContent = `${collected} / ${totalSpecimens}`;
   inkBarEl.style.width = `${Math.max(0, (ink / lvl.inkMax) * 100)}%`;
   territoryBarEl.style.width = `${Math.min(100, (territoryPct / lvl.targetTerritory) * 100)}%`;
   territoryPctEl.textContent = `${territoryPct.toFixed(0)}% / ${lvl.targetTerritory}%`;
@@ -895,6 +913,51 @@ function drawSpecimen(s, t) {
   ctx.beginPath();
   ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
   ctx.fill();
+
+  ctx.restore();
+}
+
+// Draw Rare Botanical Specimen with Clear Visual Marker (Level 3)
+function drawRareSpecimen(rs, t) {
+  if (rs.collected) return;
+  const bob = Math.sin(t * 2.8 + rs.phase) * 3.5;
+  ctx.save();
+  ctx.translate(rs.px, rs.py + bob);
+
+  // Clear Pulsing Visual Marker Ring
+  const ringR = 24 + Math.sin(t * 4 + rs.phase) * 3;
+  ctx.strokeStyle = rs.color;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Glowing Aura
+  const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, ringR);
+  glow.addColorStop(0, `${rs.color}88`);
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Rare Diamond Blossom Core
+  ctx.fillStyle = rs.color;
+  ctx.beginPath();
+  ctx.moveTo(0, -10);
+  ctx.lineTo(8, 0);
+  ctx.lineTo(0, 10);
+  ctx.lineTo(-8, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Clear Label
+  ctx.fillStyle = "#f4efe6";
+  ctx.font = "600 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(rs.name, 0, -ringR - 6);
 
   ctx.restore();
 }
@@ -1388,6 +1451,30 @@ function loop(timestamp) {
   hazards.forEach((hz) => drawHazard(hz, animTime));
   specimens.forEach((s) => drawSpecimen(s, animTime));
   enemies.forEach((en) => (en.type === "guardian" ? drawGuardian(en, animTime) : drawEnemy(en, animTime)));
+
+  // Level 3 Rare Botanical Specimens (touch to collect)
+  if (rareSpecimens.length > 0) {
+    rareSpecimens.forEach((rs) => {
+      if (isPlaying && !rs.collected && Math.hypot(player.x - rs.px, player.y - rs.py) < 28) {
+        rs.collected = true;
+        spawnRipple(rs.px, rs.py, rs.color, 85);
+        playChime(698.46, 0.32, "sine", 0.11);
+        for (let i = 0; i < 12; i++) {
+          trailSparkles.push({
+            x: rs.px,
+            y: rs.py,
+            vx: (Math.random() - 0.5) * 80,
+            vy: (Math.random() - 0.5) * 80,
+            life: 0.7,
+            maxLife: 0.7,
+            r: 2.5 + Math.random() * 2,
+          });
+        }
+        updateHUD();
+      }
+      drawRareSpecimen(rs, animTime);
+    });
+  }
 
   // Level 2 Magical Keys & Ancient Forest Gate
   if (magicalKeys.length > 0) {
