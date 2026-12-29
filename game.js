@@ -242,6 +242,8 @@ let magicalSeeds = [];
 let plantingSpots = [];
 let seedsHeld = 0;
 let restorationAlpha = 0;
+let butterflies = [];
+let level2VictoryTimer = -1;
 let lastAreaCm2 = 0;
 let capturedAreaPx = 0;
 let totalLoops = 0;
@@ -430,6 +432,8 @@ function loadLevel(idx, resetStats = true) {
   }));
   seedsHeld = 0;
   restorationAlpha = 0;
+  butterflies = [];
+  level2VictoryTimer = -1;
 
   if (resetStats) {
     ink = lvl.inkMax;
@@ -1408,13 +1412,58 @@ function loop(timestamp) {
       drawPlantingSpot(sp, animTime);
     });
 
-    // Forest Restoration Effect when all 3 trees are planted
+    // Forest Restoration & Level 2 Victory Sequence when all 3 trees are planted
     if (plantingSpots.length > 0 && plantingSpots.every((sp) => sp.planted && sp.growProgress >= 1)) {
-      restorationAlpha = Math.min(0.22, restorationAlpha + dt * 0.15);
+      restorationAlpha = Math.min(0.28, restorationAlpha + dt * 0.18);
       ctx.save();
-      ctx.fillStyle = `rgba(128, 255, 219, ${restorationAlpha})`;
+      ctx.fillStyle = `rgba(79, 209, 155, ${restorationAlpha})`;
       ctx.fillRect(0, 0, w, h);
       ctx.restore();
+
+      if (level2VictoryTimer < 0 && isPlaying) {
+        level2VictoryTimer = 1.6;
+        playChime(783.99, 0.5, "sine", 0.12);
+        for (let i = 0; i < 14; i++) {
+          butterflies.push({
+            x: Math.random() * w,
+            y: h * (0.25 + Math.random() * 0.55),
+            vx: (Math.random() - 0.5) * 90,
+            vy: -20 - Math.random() * 35,
+            color: ["#ffd166", "#ff9ebb", "#80ffdb", "#c77dff"][i % 4],
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+      }
+    }
+  }
+
+  // Animated Victory Butterflies
+  butterflies.forEach((bf) => {
+    bf.x += bf.vx * dt;
+    bf.y += (bf.vy + Math.sin(animTime * 4 + bf.phase) * 20) * dt;
+    if (bf.x < 0) bf.x = w;
+    if (bf.x > w) bf.x = 0;
+    if (bf.y < 0) bf.y = h;
+
+    const wing = Math.sin(animTime * 18 + bf.phase) * 5;
+    ctx.save();
+    ctx.translate(bf.x, bf.y);
+    ctx.fillStyle = bf.color;
+    ctx.beginPath();
+    ctx.ellipse(-4, 0, 5, Math.max(1.5, 4 + wing * 0.4), -0.3, 0, Math.PI * 2);
+    ctx.ellipse(4, 0, 5, Math.max(1.5, 4 + wing * 0.4), 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  if (level2VictoryTimer > 0) {
+    level2VictoryTimer -= dt;
+    if (level2VictoryTimer <= 0 && isPlaying) {
+      isPlaying = false;
+      completeTitle.textContent = `${LEVELS[currentLevelIdx].name} Restored!`;
+      completeStats.textContent = `All 3 magical trees planted and the Enchanted Elderwood is thriving!`;
+      btnNextLevel.style.display = "inline-block";
+      overlayComplete.classList.remove("hidden");
     }
   }
 
