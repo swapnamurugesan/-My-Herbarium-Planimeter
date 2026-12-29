@@ -191,7 +191,7 @@ const LEVELS = [
     },
     wind: { x: -6, y: 4 },
     inkMax: 85,
-    targetTerritory: 70,
+    targetTerritory: 40,
     specimens: [
       { x: 0.20, y: 0.30, name: "Lumina Cap", color: "#c77dff", petals: 6 },
       { x: 0.50, y: 0.25, name: "Azure Mycelium", color: "#56cfe1", petals: 7 },
@@ -616,14 +616,30 @@ function completeLoop() {
 
   const territoryPct = getTerritoryPct();
   const targetPct = LEVELS[currentLevelIdx].targetTerritory;
-  // Level 2 requires both 30% territory AND all 3 planted seeds
-  if (currentLevelIdx !== 1 && territoryPct >= targetPct) {
+  // Level 2 requires 30% + 3 seeds; Level 3 requires 40% + 4 rare specimens
+  if (currentLevelIdx !== 1 && currentLevelIdx !== 2 && territoryPct >= targetPct) {
     isPlaying = false;
     saveProgress(currentLevelIdx);
     playChime(783.99, 0.45, "sine", 0.12);
     completeTitle.textContent = `${LEVELS[currentLevelIdx].name} Cataloged`;
     completeStats.textContent = `Captured ${territoryPct.toFixed(1)}% territory (Target: ${targetPct}%) in ${totalLoops} loop(s). Last measured area: ${lastAreaCm2.toFixed(1)} cm².`;
     btnNextLevel.style.display = currentLevelIdx < LEVELS.length - 1 ? "inline-block" : "none";
+    overlayComplete.classList.remove("hidden");
+  }
+  if (currentLevelIdx === 2) checkLevel3Victory();
+}
+
+function checkLevel3Victory() {
+  if (!isPlaying || currentLevelIdx !== 2) return;
+  const territoryPct = getTerritoryPct();
+  const allRare = rareSpecimens.length > 0 && rareSpecimens.every((rs) => rs.collected);
+  if (territoryPct >= 40 && allRare) {
+    isPlaying = false;
+    saveProgress(2);
+    playChime(880, 0.5, "sine", 0.12);
+    completeTitle.textContent = `${LEVELS[2].name} Mastered!`;
+    completeStats.textContent = `Captured ${territoryPct.toFixed(1)}% territory (Target: 40%) and collected all 4 rare specimens!`;
+    btnNextLevel.style.display = "inline-block";
     overlayComplete.classList.remove("hidden");
   }
 }
@@ -1633,6 +1649,7 @@ function loop(timestamp) {
           });
         }
         updateHUD();
+        checkLevel3Victory();
       }
       drawRareSpecimen(rs, animTime);
     });
