@@ -1,7 +1,7 @@
 /**
  * Herbarium Planimeter — 2D Botanical Strategy Adventure
- * Rich Botanical Forest Background, Animated Flora, Patrolling Creatures,
- * Animated Player Stylus, and 4 Interactive Biome Levels.
+ * Animated Explorer (Walk, Run, Turn), Responsive Keyboard + Mouse/Touch Controls,
+ * Animated Trail Effects, Patrolling Creatures, and 4 Interactive Biome Levels.
  */
 
 const canvas = document.getElementById("gameCanvas");
@@ -51,17 +51,17 @@ function playChime(freq = 523.25, duration = 0.25, type = "sine", vol = 0.08) {
     osc.start();
     osc.stop(audioCtx.currentTime + duration);
   } catch {
-    // Ignore audio context restrictions if not yet interacted
+    // Ignore audio context restrictions
   }
 }
 
-// 4 Unique Biome Levels with Rich Green, Teal & Floral Palettes
+// 4 Unique Biome Levels
 const LEVELS = [
   {
     id: 0,
     name: "Sunlit Conservatory",
     biome: "Emerald Garden",
-    hint: "Trace a closed loop around glowing specimens. Avoid Bramble Thorns & patrolling Garden Beetles!",
+    hint: "Drag with Mouse OR move with WASD/Arrows (+Shift to Run) & press Space to survey!",
     palette: {
       bgTop: "#0e3b2e",
       bgMid: "#134e40",
@@ -203,6 +203,7 @@ let isPlaying = false;
 let isDrawing = false;
 let ink = 100;
 let trail = [];
+let trailSparkles = [];
 let ripples = [];
 let particles = [];
 let floatingLeaves = [];
@@ -217,13 +218,21 @@ let totalLoops = 0;
 let animTime = 0;
 let lastTimestamp = 0;
 
-// Smooth Animated Player Stylus
+// Keyboard State
+const keys = {};
+let mouseControlActive = false;
+
+// Animated Player Explorer
 const player = {
   x: window.innerWidth / 2,
   y: window.innerHeight / 2,
+  vx: 0,
+  vy: 0,
   targetX: window.innerWidth / 2,
   targetY: window.innerHeight / 2,
-  angle: 0,
+  facing: 0, // radians
+  walkCycle: 0,
+  speedRatio: 0, // 0 = idle, ~0.5 = walk, ~1.0 = run
 };
 
 // Resize & HiDPI setup
@@ -261,7 +270,6 @@ function renderLevelGrid() {
 }
 renderLevelGrid();
 
-// Initialize Botanical Garden Scenery (Trees, Grasses, Background Flowers, Floating Leaves)
 function initScenery() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -290,8 +298,7 @@ function initScenery() {
   }
 
   bgFlowers = [];
-  const flowerCount = 18;
-  for (let i = 0; i < flowerCount; i++) {
+  for (let i = 0; i < 18; i++) {
     bgFlowers.push({
       x: Math.random() * w,
       y: h - 14 - Math.random() * 38,
@@ -369,7 +376,12 @@ function loadLevel(idx, resetStats = true) {
     lastAreaCm2 = 0;
     totalLoops = 0;
     trail = [];
+    trailSparkles = [];
     ripples = [];
+    player.x = w * 0.5;
+    player.y = h * 0.5;
+    player.targetX = player.x;
+    player.targetY = player.y;
   }
 
   initScenery();
@@ -387,7 +399,7 @@ function updateHUD() {
   hintTextEl.textContent = lvl.hint;
 }
 
-// Geometry: Shoelace formula for polygon area
+// Geometry: Shoelace formula
 function computePolygonArea(pts) {
   if (pts.length < 3) return 0;
   let area = 0;
@@ -465,56 +477,46 @@ function completeLoop() {
   }
 }
 
-// Pointer Input
-function getPointerPos(e) {
-  const rect = canvas.getBoundingClientRect();
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  return { x: clientX - rect.left, y: clientY - rect.top };
-}
-
-function startDraw(e) {
-  const pos = getPointerPos(e);
-  player.targetX = pos.x;
-  player.targetY = pos.y;
-  if (!isPlaying || ink <= 0) return;
-  isDrawing = true;
-  trail = [pos];
-}
-
-function moveDraw(e) {
-  const pos = getPointerPos(e);
-  player.targetX = pos.x;
-  player.targetY = pos.y;
-
-  if (!isPlaying || !isDrawing) return;
+function addTrailPoint(x, y) {
+  if (!isDrawing || ink <= 0) return;
   const last = trail[trail.length - 1];
-  const dist = Math.hypot(pos.x - last.x, pos.y - last.y);
-
+  if (!last) {
+    trail.push({ x, y });
+    return;
+  }
+  const dist = Math.hypot(x - last.x, y - last.y);
   if (dist < 6) return;
 
-  // Check static hazard collision
   for (const hz of hazards) {
-    if (Math.hypot(pos.x - hz.px, pos.y - hz.py) < hz.r) {
+    if (Math.hypot(x - hz.px, y - hz.py) < hz.r) {
       disruptTrail(hz.px, hz.py, 18);
       return;
     }
   }
 
-  // Check patrolling enemy detection zone collision
   for (const en of enemies) {
-    if (Math.hypot(pos.x - en.px, pos.y - en.py) < en.detectR) {
+    if (Math.hypot(x - en.px, y - en.py) < en.detectR) {
       en.alert = 1.0;
       disruptTrail(en.px, en.py, 16);
       return;
     }
   }
 
-  // Apply biome wind drift
   const wind = LEVELS[currentLevelIdx].wind;
   trail.push({
-    x: pos.x + wind.x * 0.04,
-    y: pos.y + wind.y * 0.04,
+    x: x + wind.x * 0.04,
+    y: y + wind.y * 0.04,
+  });
+
+  // Spawn animated trail sparkle
+  trailSparkles.push({
+    x,
+    y,
+    vx: (Math.random() - 0.5) * 24,
+    vy: (Math.random() - 0.5) * 24,
+    life: 0.6,
+    maxLife: 0.6,
+    r: 2 + Math.random() * 2.5,
   });
 
   ink = Math.max(0, ink - dist * 0.045);
@@ -526,7 +528,59 @@ function moveDraw(e) {
   }
 }
 
+// Keyboard Controls (WASD / Arrows + Shift to Run + Space to Toggle Survey)
+window.addEventListener("keydown", (e) => {
+  const code = e.code;
+  keys[code] = true;
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(code)) {
+    if (isPlaying) e.preventDefault();
+  }
+  if (code === "Space" && isPlaying && !e.repeat) {
+    if (!isDrawing && ink > 0) {
+      isDrawing = true;
+      trail = [{ x: player.x, y: player.y }];
+      playChime(480, 0.12, "sine", 0.05);
+    } else if (isDrawing) {
+      isDrawing = false;
+      completeLoop();
+    }
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  keys[e.code] = false;
+});
+
+// Mouse & Touch Controls
+function getPointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+
+function startDraw(e) {
+  mouseControlActive = true;
+  const pos = getPointerPos(e);
+  player.targetX = pos.x;
+  player.targetY = pos.y;
+  if (!isPlaying || ink <= 0) return;
+  isDrawing = true;
+  trail = [pos];
+}
+
+function moveDraw(e) {
+  mouseControlActive = true;
+  const pos = getPointerPos(e);
+  player.targetX = pos.x;
+  player.targetY = pos.y;
+  if (isPlaying && isDrawing) {
+    addTrailPoint(pos.x, pos.y);
+  }
+}
+
 function endDraw() {
+  mouseControlActive = false;
   if (!isDrawing) return;
   isDrawing = false;
   completeLoop();
@@ -578,7 +632,7 @@ btnAudio.addEventListener("click", () => {
   btnAudio.textContent = audioEnabled ? "🔊" : "🔇";
 });
 
-// Rendering: Colourful Botanical Garden Forest Background
+// Rendering: Botanical Garden Forest Background
 function drawBackground(lvl, w, h, t) {
   const grad = ctx.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, lvl.palette.bgTop);
@@ -587,7 +641,7 @@ function drawBackground(lvl, w, h, t) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Sunbeams / Atmospheric light shafts
+  // Sunbeams
   ctx.save();
   const beamGrad = ctx.createLinearGradient(w * 0.2, 0, w * 0.65, h);
   beamGrad.addColorStop(0, "rgba(255, 238, 175, 0.09)");
@@ -602,14 +656,13 @@ function drawBackground(lvl, w, h, t) {
   ctx.fill();
   ctx.restore();
 
-  // Animated Forest Trees (layered silhouettes)
+  // Animated Forest Trees
   trees.forEach((tr) => {
     const sway = Math.sin(t * 1.1 + tr.swayOffset) * 8;
     ctx.save();
     ctx.fillStyle = tr.layer === 0 ? lvl.palette.foliageBack : lvl.palette.foliageMid;
     ctx.globalAlpha = tr.layer === 0 ? 0.55 : 0.7;
 
-    // Trunk
     ctx.beginPath();
     ctx.moveTo(tr.x - 10, h);
     ctx.lineTo(tr.x + 10, h);
@@ -618,7 +671,6 @@ function drawBackground(lvl, w, h, t) {
     ctx.closePath();
     ctx.fill();
 
-    // Layered Canopy
     ctx.beginPath();
     ctx.arc(tr.x + sway, h - tr.height, tr.crownR, 0, Math.PI * 2);
     ctx.arc(tr.x - tr.crownR * 0.55 + sway * 0.8, h - tr.height + 18, tr.crownR * 0.72, 0, Math.PI * 2);
@@ -627,7 +679,7 @@ function drawBackground(lvl, w, h, t) {
     ctx.restore();
   });
 
-  // Swaying Grasses along the bottom
+  // Swaying Grasses
   ctx.save();
   ctx.strokeStyle = lvl.palette.grass;
   ctx.lineWidth = 2.5;
@@ -667,7 +719,6 @@ function drawSpecimen(s, t) {
   ctx.save();
   ctx.translate(s.px, s.py);
 
-  // Glowing Aura
   const glowR = s.collected ? 22 : 38 + Math.sin(t * 3.2 + s.pulse) * 6;
   const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, glowR);
   glow.addColorStop(0, s.collected ? "rgba(79, 209, 155, 0.5)" : `${s.color}66`);
@@ -677,7 +728,6 @@ function drawSpecimen(s, t) {
   ctx.arc(0, 0, glowR, 0, Math.PI * 2);
   ctx.fill();
 
-  // Petals
   ctx.rotate(sway * 0.03);
   for (let i = 0; i < s.petals; i++) {
     ctx.save();
@@ -690,7 +740,6 @@ function drawSpecimen(s, t) {
     ctx.restore();
   }
 
-  // Center core
   ctx.fillStyle = s.collected ? "#f4efe6" : "#102820";
   ctx.beginPath();
   ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
@@ -724,12 +773,10 @@ function drawHazard(hz, t) {
   ctx.restore();
 }
 
-// Draw Patrolling Enemy Creature + Visible Detection Zone
 function drawEnemy(en, t) {
   ctx.save();
   ctx.translate(en.px, en.py);
 
-  // Visible Detection Zone
   const pulse = Math.sin(t * 4) * 3;
   ctx.fillStyle = en.alert > 0.1 ? "rgba(255, 80, 80, 0.24)" : "rgba(255, 107, 107, 0.11)";
   ctx.beginPath();
@@ -744,7 +791,6 @@ function drawEnemy(en, t) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Animated Wings
   const wingFlap = Math.sin(t * 16) * 0.45;
   ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
   ctx.save();
@@ -761,13 +807,11 @@ function drawEnemy(en, t) {
   ctx.fill();
   ctx.restore();
 
-  // Creature Body
   ctx.fillStyle = en.color;
   ctx.beginPath();
   ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
   ctx.fill();
 
-  // Eyes
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.arc(-4, -3, 2.5, 0, Math.PI * 2);
@@ -777,28 +821,65 @@ function drawEnemy(en, t) {
   ctx.restore();
 }
 
-// Draw Animated Player Planimeter Stylus
-function drawPlayerStylus(lvl) {
+// Draw Animated Botanical Explorer (Walking, Running, Turning)
+function drawPlayerExplorer(lvl, t) {
+  const bob = player.speedRatio > 0.05 ? Math.abs(Math.sin(player.walkCycle)) * (3 + player.speedRatio * 3) : Math.sin(t * 2.5) * 1.2;
+  const stride = Math.sin(player.walkCycle) * (6 * player.speedRatio);
+
   ctx.save();
-  ctx.translate(player.x, player.y);
+  ctx.translate(player.x, player.y - bob);
 
-  // Outer rotating brass ring
-  ctx.rotate(player.angle);
-  ctx.strokeStyle = isDrawing ? lvl.palette.trail : "rgba(244, 239, 230, 0.65)";
-  ctx.lineWidth = 2;
-  ctx.setLineDash([5, 4]);
+  // Soft ground shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
   ctx.beginPath();
-  ctx.arc(0, 0, isDrawing ? 14 : 11, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  ctx.ellipse(0, 14 + bob, 11, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Center glowing nib
-  ctx.fillStyle = isDrawing ? lvl.palette.trail : "#f4efe6";
+  // Rotate character smoothly toward movement direction
+  ctx.rotate(player.facing);
+
+  // Animated Feet (Walking / Running stride)
+  ctx.fillStyle = "#2b1d14";
   ctx.beginPath();
-  ctx.arc(0, 0, 4, 0, Math.PI * 2);
+  ctx.ellipse(stride, -6, 4.5, 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(-stride, 6, 4.5, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Explorer Cloak / Body
+  ctx.fillStyle = "#2d8a68";
+  ctx.beginPath();
+  ctx.arc(0, 0, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Brass Planimeter Compass held forward
+  ctx.fillStyle = isDrawing ? lvl.palette.trail : "#e9b44c";
+  ctx.shadowColor = isDrawing ? lvl.palette.trail : "transparent";
+  ctx.shadowBlur = isDrawing ? 12 : 0;
+  ctx.beginPath();
+  ctx.arc(12, 4, 4.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Explorer Hat
+  ctx.fillStyle = "#d9a05b";
+  ctx.beginPath();
+  ctx.ellipse(-1, 0, 8.5, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#b57c3c";
+  ctx.beginPath();
+  ctx.arc(-1, 0, 4.5, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
+}
+
+// Smooth angle interpolation
+function lerpAngle(a, b, t) {
+  let diff = b - a;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  return a + diff * t;
 }
 
 // Main Animation Loop
@@ -811,14 +892,55 @@ function loop(timestamp) {
   const h = window.innerHeight;
   const lvl = LEVELS[currentLevelIdx];
 
-  // Smoothly animate player stylus toward pointer
-  player.x += (player.targetX - player.x) * Math.min(1, dt * 18);
-  player.y += (player.targetY - player.y) * Math.min(1, dt * 18);
-  player.angle += dt * (isDrawing ? 3.2 : 1.2);
+  // Keyboard Movement (WASD / Arrows + Shift to Run)
+  if (isPlaying) {
+    let kx = 0;
+    let ky = 0;
+    if (keys["KeyW"] || keys["ArrowUp"]) ky -= 1;
+    if (keys["KeyS"] || keys["ArrowDown"]) ky += 1;
+    if (keys["KeyA"] || keys["ArrowLeft"]) kx -= 1;
+    if (keys["KeyD"] || keys["ArrowRight"]) kx += 1;
+
+    if (kx !== 0 || ky !== 0) {
+      mouseControlActive = false;
+      const len = Math.hypot(kx, ky);
+      const isRunning = keys["ShiftLeft"] || keys["ShiftRight"];
+      const maxSpeed = isRunning ? 340 : 195;
+      player.vx = (kx / len) * maxSpeed;
+      player.vy = (ky / len) * maxSpeed;
+      player.x = Math.max(20, Math.min(w - 20, player.x + player.vx * dt));
+      player.y = Math.max(20, Math.min(h - 20, player.y + player.vy * dt));
+      player.targetX = player.x;
+      player.targetY = player.y;
+
+      const targetAngle = Math.atan2(player.vy, player.vx);
+      player.facing = lerpAngle(player.facing, targetAngle, Math.min(1, dt * 14));
+      player.speedRatio = isRunning ? 1.0 : 0.55;
+      player.walkCycle += dt * (isRunning ? 16 : 10);
+
+      if (isDrawing) addTrailPoint(player.x, player.y);
+    } else if (mouseControlActive) {
+      const dx = player.targetX - player.x;
+      const dy = player.targetY - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 2) {
+        const moveFactor = Math.min(1, dt * 16);
+        player.x += dx * moveFactor;
+        player.y += dy * moveFactor;
+        player.facing = lerpAngle(player.facing, Math.atan2(dy, dx), Math.min(1, dt * 15));
+        player.speedRatio = Math.min(1, dist / 25);
+        player.walkCycle += dt * (8 + player.speedRatio * 8);
+      } else {
+        player.speedRatio = 0;
+      }
+    } else {
+      player.speedRatio *= 0.85;
+    }
+  }
 
   drawBackground(lvl, w, h, animTime);
 
-  // Update & draw floating leaves
+  // Floating leaves
   floatingLeaves.forEach((lf) => {
     lf.x += (lf.vx + lvl.wind.x * 0.8) * dt;
     lf.y += (lf.vy + Math.sin(animTime * 2 + lf.phase) * 8) * dt;
@@ -839,7 +961,7 @@ function loop(timestamp) {
     ctx.restore();
   });
 
-  // Update & draw ambient pollen/firefly particles
+  // Ambient particles
   ctx.fillStyle = lvl.palette.particle;
   for (const p of particles) {
     p.x += (p.vx + lvl.wind.x * 0.6) * dt;
@@ -864,25 +986,22 @@ function loop(timestamp) {
       en.t = 0;
       en.dir = 1;
     }
-    // Smooth ease-in-out patrol
     const smoothT = en.t * en.t * (3 - 2 * en.t);
     en.px = en.x1px + (en.x2px - en.x1px) * smoothT;
     en.py = en.y1px + (en.y2px - en.y1px) * smoothT;
     en.alert = Math.max(0, en.alert - dt * 1.5);
 
-    // Check if player's active trail is hit by moving enemy
     if (isPlaying && isDrawing && Math.hypot(player.x - en.px, player.y - en.py) < en.detectR) {
       en.alert = 1.0;
       disruptTrail(en.px, en.py, 16);
     }
   });
 
-  // Draw hazards, specimens, and patrolling enemies
   hazards.forEach((hz) => drawHazard(hz, animTime));
   specimens.forEach((s) => drawSpecimen(s, animTime));
   enemies.forEach((en) => drawEnemy(en, animTime));
 
-  // Draw ripples
+  // Ripples
   for (let i = ripples.length - 1; i >= 0; i--) {
     const rp = ripples[i];
     rp.r += 115 * dt;
@@ -901,15 +1020,34 @@ function loop(timestamp) {
     ctx.restore();
   }
 
-  // Draw active planimeter trail
+  // Animated Trail Sparkles
+  for (let i = trailSparkles.length - 1; i >= 0; i--) {
+    const sp = trailSparkles[i];
+    sp.x += sp.vx * dt;
+    sp.y += sp.vy * dt;
+    sp.life -= dt;
+    if (sp.life <= 0) {
+      trailSparkles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.fillStyle = lvl.palette.trail;
+    ctx.globalAlpha = sp.life / sp.maxLife;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Animated Planimeter Trail
   if (trail.length > 1) {
     ctx.save();
     ctx.strokeStyle = lvl.palette.trail;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.shadowColor = lvl.palette.trail;
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 12;
 
     ctx.beginPath();
     ctx.moveTo(trail[0].x, trail[0].y);
@@ -918,9 +1056,10 @@ function loop(timestamp) {
     }
     ctx.stroke();
 
-    // Closing preview line
-    ctx.setLineDash([5, 6]);
-    ctx.globalAlpha = 0.45;
+    // Animated dashed closing preview line
+    ctx.setLineDash([6, 6]);
+    ctx.lineDashOffset = -animTime * 28;
+    ctx.globalAlpha = 0.55;
     ctx.beginPath();
     ctx.moveTo(trail[trail.length - 1].x, trail[trail.length - 1].y);
     ctx.lineTo(trail[0].x, trail[0].y);
@@ -929,7 +1068,7 @@ function loop(timestamp) {
   }
 
   if (isPlaying) {
-    drawPlayerStylus(lvl);
+    drawPlayerExplorer(lvl, animTime);
   }
 
   requestAnimationFrame(loop);
