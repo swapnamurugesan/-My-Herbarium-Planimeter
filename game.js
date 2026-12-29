@@ -129,6 +129,12 @@ const LEVELS = [
       { pattern: "orbit", cx: 0.48, cy: 0.52, rx: 0.16, ry: 0.14, speed: 1.15, detectR: 52, bodyR: 13, color: "#c77dff", name: "Forest Wisp" },
       { pattern: "figure8", cx: 0.70, cy: 0.62, rx: 0.14, ry: 0.12, speed: 0.95, detectR: 50, bodyR: 12, color: "#ff758f", name: "Shadow Sprite" },
     ],
+    magicalKeys: [
+      { x: 0.16, y: 0.24, color: "#ffd166" },
+      { x: 0.84, y: 0.26, color: "#80ffdb" },
+      { x: 0.52, y: 0.82, color: "#c77dff" },
+    ],
+    gate: { x: 0.50, y: 0.16 },
   },
   {
     id: 2,
@@ -220,6 +226,8 @@ let bgFlowers = [];
 let specimens = [];
 let hazards = [];
 let enemies = [];
+let magicalKeys = [];
+let forestGate = null;
 let lastAreaCm2 = 0;
 let capturedAreaPx = 0;
 let totalLoops = 0;
@@ -378,6 +386,18 @@ function loadLevel(idx, resetStats = true) {
     dir: 1,
     alert: 0,
   }));
+
+  magicalKeys = (lvl.magicalKeys || []).map((k, i) => ({
+    ...k,
+    px: k.x * w,
+    py: k.y * h,
+    collected: false,
+    phase: i * 1.3,
+  }));
+
+  forestGate = lvl.gate
+    ? { px: lvl.gate.x * w, py: lvl.gate.y * h, openProgress: 0, unlocked: false }
+    : null;
 
   if (resetStats) {
     ink = lvl.inkMax;
@@ -878,6 +898,80 @@ function drawEnemy(en, t) {
   ctx.restore();
 }
 
+// Draw Glowing Hidden Magical Key
+function drawMagicalKey(k, t) {
+  if (k.collected) return;
+  const bob = Math.sin(t * 3 + k.phase) * 4;
+  ctx.save();
+  ctx.translate(k.px, k.py + bob);
+
+  const glowR = 24 + Math.sin(t * 4 + k.phase) * 4;
+  const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, glowR);
+  glow.addColorStop(0, `${k.color}88`);
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.rotate(Math.sin(t * 1.8 + k.phase) * 0.25);
+  ctx.strokeStyle = k.color;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(0, -6, 5, 0, Math.PI * 2);
+  ctx.moveTo(0, -1);
+  ctx.lineTo(0, 10);
+  ctx.moveTo(0, 6);
+  ctx.lineTo(4, 6);
+  ctx.moveTo(0, 10);
+  ctx.lineTo(5, 10);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// Draw Ancient Forest Gate with Opening Animation
+function drawForestGate(gate, keysCollected, totalKeys, t) {
+  if (!gate) return;
+  ctx.save();
+  ctx.translate(gate.px, gate.py);
+
+  // Stone Archway
+  ctx.strokeStyle = gate.unlocked ? "#5ce1e6" : "#3a6b63";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(0, 10, 28, Math.PI, 0);
+  ctx.lineTo(28, 34);
+  ctx.moveTo(-28, 10);
+  ctx.lineTo(-28, 34);
+  ctx.stroke();
+
+  // Glowing Portal Interior when opening
+  if (gate.openProgress > 0.02) {
+    const portalGrad = ctx.createRadialGradient(0, 14, 2, 0, 14, 26 * gate.openProgress);
+    portalGrad.addColorStop(0, "rgba(128, 255, 219, 0.9)");
+    portalGrad.addColorStop(1, "rgba(92, 225, 230, 0)");
+    ctx.fillStyle = portalGrad;
+    ctx.beginPath();
+    ctx.arc(0, 14, 26 * gate.openProgress, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Parting Vine/Rune Doors
+  const slide = gate.openProgress * 22;
+  ctx.fillStyle = "#1b4332";
+  ctx.fillRect(-22 - slide, -12, 21, 44);
+  ctx.fillRect(1 + slide, -12, 21, 44);
+
+  // Key Lock Counter
+  ctx.fillStyle = "#f4efe6";
+  ctx.font = "600 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(gate.unlocked ? "GATE OPEN" : `🔑 ${keysCollected}/${totalKeys}`, 0, -24);
+
+  ctx.restore();
+}
+
 // Draw Animated Botanical Explorer (Walking, Running, Turning)
 function drawPlayerExplorer(lvl, t) {
   const bob = player.speedRatio > 0.05 ? Math.abs(Math.sin(player.walkCycle)) * (3 + player.speedRatio * 3) : Math.sin(t * 2.5) * 1.2;
@@ -1067,6 +1161,42 @@ function loop(timestamp) {
   hazards.forEach((hz) => drawHazard(hz, animTime));
   specimens.forEach((s) => drawSpecimen(s, animTime));
   enemies.forEach((en) => drawEnemy(en, animTime));
+
+  // Level 2 Magical Keys & Ancient Forest Gate
+  if (magicalKeys.length > 0) {
+    magicalKeys.forEach((k) => {
+      if (isPlaying && !k.collected && Math.hypot(player.x - k.px, player.y - k.py) < 26) {
+        k.collected = true;
+        spawnRipple(k.px, k.py, k.color, 70);
+        playChime(659.25, 0.3, "sine", 0.1);
+        for (let i = 0; i < 10; i++) {
+          trailSparkles.push({
+            x: k.px,
+            y: k.py,
+            vx: (Math.random() - 0.5) * 70,
+            vy: (Math.random() - 0.5) * 70,
+            life: 0.7,
+            maxLife: 0.7,
+            r: 2.5 + Math.random() * 2,
+          });
+        }
+      }
+      drawMagicalKey(k, animTime);
+    });
+
+    const keysCollected = magicalKeys.filter((k) => k.collected).length;
+    if (forestGate) {
+      if (keysCollected === magicalKeys.length && !forestGate.unlocked) {
+        forestGate.unlocked = true;
+        spawnRipple(forestGate.px, forestGate.py, "#80ffdb", 110);
+        playChime(880, 0.45, "sine", 0.12);
+      }
+      if (forestGate.unlocked && forestGate.openProgress < 1) {
+        forestGate.openProgress = Math.min(1, forestGate.openProgress + dt * 0.8);
+      }
+      drawForestGate(forestGate, keysCollected, magicalKeys.length, animTime);
+    }
+  }
 
   // Ripples
   for (let i = ripples.length - 1; i >= 0; i--) {
