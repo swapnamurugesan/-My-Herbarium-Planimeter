@@ -29,7 +29,32 @@ const btnReset = document.getElementById("btn-reset");
 const btnLevels = document.getElementById("btn-levels");
 const btnAudio = document.getElementById("btn-audio");
 const btnReplay = document.getElementById("btn-replay");
+const btnWorldMap = document.getElementById("btn-world-map");
 const btnNextLevel = document.getElementById("btn-next-level");
+
+// Persistent Progress (localStorage)
+const STORAGE_KEY = "herbarium_planimeter_progress";
+let progress = { unlockedLevel: 0, completedLevels: [] };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (saved && typeof saved.unlockedLevel === "number") {
+    progress = saved;
+  }
+} catch {
+  // Ignore storage errors
+}
+
+function saveProgress(completedIdx) {
+  if (!progress.completedLevels.includes(completedIdx)) {
+    progress.completedLevels.push(completedIdx);
+  }
+  progress.unlockedLevel = Math.max(progress.unlockedLevel, Math.min(LEVELS.length - 1, completedIdx + 1));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 // Audio Engine (Web Audio API procedural chimes)
 let audioEnabled = true;
@@ -281,18 +306,22 @@ window.addEventListener("resize", () => {
 });
 resizeCanvas();
 
-// Build Level Select Cards
+// Build Level Select Cards (World Map)
 function renderLevelGrid() {
   levelGrid.innerHTML = "";
   LEVELS.forEach((lvl, idx) => {
+    const isUnlocked = idx <= progress.unlockedLevel;
+    const isCompleted = progress.completedLevels.includes(idx);
     const card = document.createElement("div");
     card.className = `level-card ${idx === currentLevelIdx ? "active" : ""}`;
+    if (!isUnlocked) card.style.opacity = "0.45";
     card.innerHTML = `
-      <div class="level-num">Level ${idx + 1}</div>
+      <div class="level-num">Level ${idx + 1} ${isCompleted ? "✓" : isUnlocked ? "" : "🔒"}</div>
       <div class="level-name">${lvl.name}</div>
       <div class="level-biome">${lvl.biome}</div>
     `;
     card.addEventListener("click", () => {
+      if (!isUnlocked) return;
       currentLevelIdx = idx;
       renderLevelGrid();
       playChime(440 + idx * 60, 0.15, "triangle", 0.05);
@@ -543,8 +572,10 @@ function completeLoop() {
 
   const territoryPct = getTerritoryPct();
   const targetPct = LEVELS[currentLevelIdx].targetTerritory;
-  if (territoryPct >= targetPct) {
+  // Level 2 requires both 30% territory AND all 3 planted seeds
+  if (currentLevelIdx !== 1 && territoryPct >= targetPct) {
     isPlaying = false;
+    saveProgress(currentLevelIdx);
     playChime(783.99, 0.45, "sine", 0.12);
     completeTitle.textContent = `${LEVELS[currentLevelIdx].name} Cataloged`;
     completeStats.textContent = `Captured ${territoryPct.toFixed(1)}% territory (Target: ${targetPct}%) in ${totalLoops} loop(s). Last measured area: ${lastAreaCm2.toFixed(1)} cm².`;
@@ -695,6 +726,13 @@ btnReplay.addEventListener("click", () => {
   overlayComplete.classList.add("hidden");
   isPlaying = true;
   loadLevel(currentLevelIdx, true);
+});
+
+btnWorldMap.addEventListener("click", () => {
+  overlayComplete.classList.add("hidden");
+  isPlaying = false;
+  renderLevelGrid();
+  overlayMenu.classList.remove("hidden");
 });
 
 btnNextLevel.addEventListener("click", () => {
@@ -1412,8 +1450,10 @@ function loop(timestamp) {
       drawPlantingSpot(sp, animTime);
     });
 
-    // Forest Restoration & Level 2 Victory Sequence when all 3 trees are planted
-    if (plantingSpots.length > 0 && plantingSpots.every((sp) => sp.planted && sp.growProgress >= 1)) {
+    // Forest Restoration & Level 2 Victory Sequence (requires 30% territory AND all 3 planted seeds)
+    const allTreesGrown = plantingSpots.length > 0 && plantingSpots.every((sp) => sp.planted && sp.growProgress >= 1);
+    const territoryReady = getTerritoryPct() >= LEVELS[currentLevelIdx].targetTerritory;
+    if (allTreesGrown && territoryReady) {
       restorationAlpha = Math.min(0.28, restorationAlpha + dt * 0.18);
       ctx.save();
       ctx.fillStyle = `rgba(79, 209, 155, ${restorationAlpha})`;
@@ -1422,6 +1462,7 @@ function loop(timestamp) {
 
       if (level2VictoryTimer < 0 && isPlaying) {
         level2VictoryTimer = 1.6;
+        saveProgress(1);
         playChime(783.99, 0.5, "sine", 0.12);
         for (let i = 0; i < 14; i++) {
           butterflies.push({
