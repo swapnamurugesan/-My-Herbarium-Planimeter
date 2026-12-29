@@ -13,6 +13,8 @@ const hudBottom = document.getElementById("hud-bottom");
 const levelSubtitle = document.getElementById("level-subtitle");
 const specimenCountEl = document.getElementById("specimen-count");
 const inkBarEl = document.getElementById("ink-bar");
+const territoryBarEl = document.getElementById("territory-bar");
+const territoryPctEl = document.getElementById("territory-pct");
 const areaReadoutEl = document.getElementById("area-readout");
 const hintTextEl = document.getElementById("hint-text");
 
@@ -76,6 +78,7 @@ const LEVELS = [
     },
     wind: { x: 4, y: 0 },
     inkMax: 100,
+    targetTerritory: 20,
     specimens: [
       { x: 0.25, y: 0.38, name: "Solaris Fern", color: "#ffd166", petals: 7 },
       { x: 0.72, y: 0.34, name: "Marigold Orchid", color: "#ff758f", petals: 5 },
@@ -110,6 +113,7 @@ const LEVELS = [
     },
     wind: { x: 10, y: 2 },
     inkMax: 90,
+    targetTerritory: 70,
     specimens: [
       { x: 0.22, y: 0.32, name: "Dewdrop Pitcher", color: "#5ce1e6", petals: 6 },
       { x: 0.52, y: 0.28, name: "Mist Bromeliad", color: "#72efdd", petals: 7 },
@@ -144,6 +148,7 @@ const LEVELS = [
     },
     wind: { x: -6, y: 4 },
     inkMax: 85,
+    targetTerritory: 70,
     specimens: [
       { x: 0.20, y: 0.30, name: "Lumina Cap", color: "#c77dff", petals: 6 },
       { x: 0.50, y: 0.25, name: "Azure Mycelium", color: "#56cfe1", petals: 7 },
@@ -179,6 +184,7 @@ const LEVELS = [
     },
     wind: { x: 20, y: -5 },
     inkMax: 80,
+    targetTerritory: 70,
     specimens: [
       { x: 0.24, y: 0.30, name: "Edelweiss Crown", color: "#f8f9fa", petals: 9 },
       { x: 0.74, y: 0.28, name: "Glacier Gentian", color: "#4cc9f0", petals: 5 },
@@ -214,6 +220,7 @@ let specimens = [];
 let hazards = [];
 let enemies = [];
 let lastAreaCm2 = 0;
+let capturedAreaPx = 0;
 let totalLoops = 0;
 let animTime = 0;
 let lastTimestamp = 0;
@@ -374,6 +381,7 @@ function loadLevel(idx, resetStats = true) {
   if (resetStats) {
     ink = lvl.inkMax;
     lastAreaCm2 = 0;
+    capturedAreaPx = 0;
     totalLoops = 0;
     trail = [];
     trailSparkles = [];
@@ -389,12 +397,20 @@ function loadLevel(idx, resetStats = true) {
   updateHUD();
 }
 
+function getTerritoryPct() {
+  const boardArea = Math.max(1, window.innerWidth * window.innerHeight);
+  return Math.min(100, (capturedAreaPx / boardArea) * 100);
+}
+
 function updateHUD() {
   const lvl = LEVELS[currentLevelIdx];
   const collected = specimens.filter((s) => s.collected).length;
+  const territoryPct = getTerritoryPct();
   levelSubtitle.textContent = `Level ${currentLevelIdx + 1}: ${lvl.name}`;
   specimenCountEl.textContent = `${collected} / ${specimens.length}`;
   inkBarEl.style.width = `${Math.max(0, (ink / lvl.inkMax) * 100)}%`;
+  territoryBarEl.style.width = `${Math.min(100, (territoryPct / lvl.targetTerritory) * 100)}%`;
+  territoryPctEl.textContent = `${territoryPct.toFixed(0)}% / ${lvl.targetTerritory}%`;
   areaReadoutEl.textContent = `${lastAreaCm2.toFixed(1)} cm²`;
   hintTextEl.textContent = lvl.hint;
 }
@@ -446,6 +462,7 @@ function completeLoop() {
   const areaPx = computePolygonArea(trail);
   const areaCm2 = areaPx / 1200;
   lastAreaCm2 = areaCm2;
+  capturedAreaPx += areaPx;
   totalLoops++;
 
   let newlyCollected = 0;
@@ -467,11 +484,13 @@ function completeLoop() {
   trail = [];
   updateHUD();
 
-  if (specimens.every((s) => s.collected)) {
+  const territoryPct = getTerritoryPct();
+  const targetPct = LEVELS[currentLevelIdx].targetTerritory;
+  if (territoryPct >= targetPct) {
     isPlaying = false;
     playChime(783.99, 0.45, "sine", 0.12);
     completeTitle.textContent = `${LEVELS[currentLevelIdx].name} Cataloged`;
-    completeStats.textContent = `All ${specimens.length} specimens surveyed in ${totalLoops} loop(s). Last measured area: ${lastAreaCm2.toFixed(1)} cm².`;
+    completeStats.textContent = `Captured ${territoryPct.toFixed(1)}% territory (Target: ${targetPct}%) in ${totalLoops} loop(s). Last measured area: ${lastAreaCm2.toFixed(1)} cm².`;
     btnNextLevel.style.display = currentLevelIdx < LEVELS.length - 1 ? "inline-block" : "none";
     overlayComplete.classList.remove("hidden");
   }

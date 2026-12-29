@@ -149,6 +149,20 @@ body {
   transition: width 0.12s linear;
 }
 
+.territory-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.metric-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+}
+
 .hud-actions {
   display: flex;
   align-items: center;
