@@ -96,37 +96,38 @@ const LEVELS = [
   },
   {
     id: 1,
-    name: "Misty Cloudforest",
-    biome: "Teal Highland Canopy",
-    hint: "Drifting mist & patrolling Mist Sprites! Enclose Dewdrop Pitchers cleanly to conserve ink.",
+    name: "Enchanted Elderwood",
+    biome: "Magical Forest",
+    hint: "Survey 30% of the Magical Forest! Watch out for orbiting Forest Wisps & figure-8 Shadow Sprites.",
     palette: {
-      bgTop: "#0d3b42",
-      bgMid: "#125159",
-      bgBottom: "#09282e",
-      foliageBack: "#0f434a",
-      foliageMid: "#175e66",
-      grass: "#268285",
+      bgTop: "#0b2e36",
+      bgMid: "#11464d",
+      bgBottom: "#071f24",
+      foliageBack: "#0d383d",
+      foliageMid: "#144d52",
+      grass: "#237a73",
       accent: "#5ce1e6",
-      particle: "rgba(180, 248, 255, 0.5)",
-      leafColors: ["#5ce1e6", "#72efdd", "#4fd19b", "#a8f9ff"],
+      particle: "rgba(140, 255, 235, 0.6)",
+      leafColors: ["#5ce1e6", "#80ffdb", "#c77dff", "#72efdd"],
       trail: "#5ce1e6",
     },
-    wind: { x: 10, y: 2 },
-    inkMax: 90,
-    targetTerritory: 70,
+    wind: { x: 6, y: 2 },
+    inkMax: 95,
+    targetTerritory: 30,
     specimens: [
-      { x: 0.22, y: 0.32, name: "Dewdrop Pitcher", color: "#5ce1e6", petals: 6 },
-      { x: 0.52, y: 0.28, name: "Mist Bromeliad", color: "#72efdd", petals: 7 },
-      { x: 0.78, y: 0.52, name: "Cloud Lichen", color: "#ff9ebb", petals: 5 },
-      { x: 0.42, y: 0.74, name: "Emerald Epiphyte", color: "#4fd19b", petals: 8 },
+      { x: 0.22, y: 0.34, name: "Moonlight Orchid", color: "#80ffdb", petals: 6 },
+      { x: 0.50, y: 0.26, name: "Starlight Fern", color: "#5ce1e6", petals: 8 },
+      { x: 0.78, y: 0.48, name: "Crystal Dewdrop", color: "#c77dff", petals: 5 },
+      { x: 0.30, y: 0.74, name: "Aether Lotus", color: "#72efdd", petals: 7 },
+      { x: 0.68, y: 0.72, name: "Sylvan Bloom", color: "#ff9ebb", petals: 6 },
     ],
     hazards: [
-      { x: 0.36, y: 0.50, r: 24, name: "Spore Nettle" },
-      { x: 0.64, y: 0.68, r: 24, name: "Spore Nettle" },
+      { x: 0.38, y: 0.52, r: 24, name: "Eldritch Thorn" },
+      { x: 0.64, y: 0.34, r: 22, name: "Eldritch Thorn" },
     ],
     enemies: [
-      { x1: 0.28, y1: 0.45, x2: 0.66, y2: 0.36, speed: 0.4, detectR: 56, bodyR: 13, color: "#ff758f", name: "Mist Sprite" },
-      { x1: 0.56, y1: 0.78, x2: 0.76, y2: 0.62, speed: 0.48, detectR: 52, bodyR: 12, color: "#ffb703", name: "Canopy Mantis" },
+      { pattern: "orbit", cx: 0.48, cy: 0.52, rx: 0.16, ry: 0.14, speed: 1.15, detectR: 52, bodyR: 13, color: "#c77dff", name: "Forest Wisp" },
+      { pattern: "figure8", cx: 0.70, cy: 0.62, rx: 0.14, ry: 0.12, speed: 0.95, detectR: 50, bodyR: 12, color: "#ff758f", name: "Shadow Sprite" },
     ],
   },
   {
@@ -675,6 +676,43 @@ function drawBackground(lvl, w, h, t) {
   ctx.fill();
   ctx.restore();
 
+  // Level 2 Magical Forest: Animated Waterfalls & Glowing Plants
+  if (lvl.id === 1) {
+    const wfPositions = [w * 0.14, w * 0.86];
+    wfPositions.forEach((wx, idx) => {
+      ctx.save();
+      const wfGrad = ctx.createLinearGradient(wx, 0, wx, h);
+      wfGrad.addColorStop(0, "rgba(92, 225, 230, 0.08)");
+      wfGrad.addColorStop(0.5, "rgba(128, 255, 219, 0.22)");
+      wfGrad.addColorStop(1, "rgba(92, 225, 230, 0.04)");
+      ctx.fillStyle = wfGrad;
+      ctx.fillRect(wx - 18, 0, 36, h);
+
+      // Shimmering falling water streaks
+      ctx.strokeStyle = "rgba(200, 255, 250, 0.42)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const sx = wx - 12 + i * 5;
+        const offset = ((t * 140 + i * 45 + idx * 30) % h);
+        ctx.beginPath();
+        ctx.moveTo(sx, offset);
+        ctx.lineTo(sx, offset + 28);
+        ctx.stroke();
+      }
+
+      // Glowing mist pool at base
+      const mistR = 34 + Math.sin(t * 3 + idx) * 5;
+      const mist = ctx.createRadialGradient(wx, h - 10, 4, wx, h - 10, mistR);
+      mist.addColorStop(0, "rgba(128, 255, 219, 0.35)");
+      mist.addColorStop(1, "rgba(128, 255, 219, 0)");
+      ctx.fillStyle = mist;
+      ctx.beginPath();
+      ctx.arc(wx, h - 10, mistR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
   // Animated Forest Trees
   trees.forEach((tr) => {
     const sway = Math.sin(t * 1.1 + tr.swayOffset) * 8;
@@ -997,17 +1035,27 @@ function loop(timestamp) {
 
   // Update patrolling enemies
   enemies.forEach((en) => {
-    en.t += en.speed * dt * en.dir;
-    if (en.t >= 1) {
-      en.t = 1;
-      en.dir = -1;
-    } else if (en.t <= 0) {
-      en.t = 0;
-      en.dir = 1;
+    if (en.pattern === "orbit") {
+      en.t += en.speed * dt;
+      en.px = en.cx * w + Math.cos(en.t) * (en.rx * w);
+      en.py = en.cy * h + Math.sin(en.t) * (en.ry * h);
+    } else if (en.pattern === "figure8") {
+      en.t += en.speed * dt;
+      en.px = en.cx * w + Math.sin(en.t) * (en.rx * w);
+      en.py = en.cy * h + Math.sin(en.t * 2) * (en.ry * h * 0.6);
+    } else {
+      en.t += en.speed * dt * en.dir;
+      if (en.t >= 1) {
+        en.t = 1;
+        en.dir = -1;
+      } else if (en.t <= 0) {
+        en.t = 0;
+        en.dir = 1;
+      }
+      const smoothT = en.t * en.t * (3 - 2 * en.t);
+      en.px = en.x1px + (en.x2px - en.x1px) * smoothT;
+      en.py = en.y1px + (en.y2px - en.y1px) * smoothT;
     }
-    const smoothT = en.t * en.t * (3 - 2 * en.t);
-    en.px = en.x1px + (en.x2px - en.x1px) * smoothT;
-    en.py = en.y1px + (en.y2px - en.y1px) * smoothT;
     en.alert = Math.max(0, en.alert - dt * 1.5);
 
     if (isPlaying && isDrawing && Math.hypot(player.x - en.px, player.y - en.py) < en.detectR) {
