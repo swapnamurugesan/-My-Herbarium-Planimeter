@@ -242,6 +242,10 @@ button:active {
   pointer-events: none;
 }
 
+.overlay-backdrop.hidden {
+  display: none;
+}
+
 .modal-card {
   width: 100%;
   max-width: 720px;

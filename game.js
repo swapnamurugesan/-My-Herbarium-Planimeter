@@ -253,14 +253,49 @@ const LEVELS = [
       { x: 0.65, y: 0.64, r: 22, name: "Ancient Briar" },
     ],
     enemies: [
-      { type: "kingdom_guardian", pattern: "orbit", cx: 0.32, cy: 0.52, rx: 0.14, ry: 0.12, speed: 0.72, detectR: 48, warnR: 86, bodyR: 14, color: "#ffd166", name: "Kingdom Guardian" },
-      { type: "kingdom_guardian", pattern: "figure8", cx: 0.68, cy: 0.48, rx: 0.15, ry: 0.13, speed: 0.62, detectR: 48, warnR: 86, bodyR: 14, color: "#80ffdb", name: "Royal Sentinel" },
+      { type: "kingdom_guardian", pattern: "orbit", cx: 0.32, cy: 0.52, rx: 0.14, ry: 0.12, speed: 0.50, detectR: 48, warnR: 86, bodyR: 14, color: "#ffd166", name: "Kingdom Guardian" },
+      { type: "kingdom_guardian", pattern: "figure8", cx: 0.68, cy: 0.48, rx: 0.15, ry: 0.13, speed: 0.43, detectR: 48, warnR: 86, bodyR: 14, color: "#80ffdb", name: "Royal Sentinel" },
     ],
     ancientRelics: [
       { x: 0.14, y: 0.18, name: "Sun Chalice", color: "#ffd166" },
       { x: 0.86, y: 0.18, name: "Jade Crown", color: "#80ffdb" },
       { x: 0.14, y: 0.82, name: "Flora Seal", color: "#ff9ebb" },
       { x: 0.86, y: 0.82, name: "Elder Scroll", color: "#c77dff" },
+    ],
+  },
+  {
+    id: 4,
+    name: "Celestial Arboretum",
+    biome: "Starlit Canopy",
+    hint: "Master Biome: Capture 60% territory among the cosmic flora!",
+    palette: {
+      bgTop: "#0b1d36",
+      bgMid: "#132f4f",
+      bgBottom: "#071324",
+      foliageBack: "#0f2640",
+      foliageMid: "#16385c",
+      grass: "#2b6e8a",
+      accent: "#ffd166",
+      particle: "rgba(255, 240, 180, 0.7)",
+      leafColors: ["#ffd166", "#80ffdb", "#c77dff", "#ff758f"],
+      trail: "#80ffdb",
+    },
+    wind: { x: 12, y: -4 },
+    inkMax: 100,
+    targetTerritory: 60,
+    specimens: [
+      { x: 0.22, y: 0.28, name: "Astral Lotus", color: "#ffd166", petals: 9 },
+      { x: 0.50, y: 0.24, name: "Nebula Orchid", color: "#c77dff", petals: 7 },
+      { x: 0.78, y: 0.30, name: "Comet Fern", color: "#80ffdb", petals: 8 },
+      { x: 0.28, y: 0.74, name: "Starlight Rose", color: "#ff758f", petals: 6 },
+      { x: 0.72, y: 0.74, name: "Solaris Crown", color: "#f4b942", petals: 9 },
+    ],
+    hazards: [
+      { x: 0.40, y: 0.46, r: 22, name: "Void Thorn" },
+      { x: 0.60, y: 0.56, r: 22, name: "Void Thorn" },
+    ],
+    enemies: [
+      { type: "kingdom_guardian", pattern: "orbit", cx: 0.50, cy: 0.50, rx: 0.18, ry: 0.14, speed: 0.55, detectR: 46, warnR: 84, bodyR: 14, color: "#80ffdb", name: "Star Warden" },
     ],
   },
 ];
@@ -354,6 +389,7 @@ function renderLevelGrid() {
       currentLevelIdx = idx;
       renderLevelGrid();
       playChime(440 + idx * 60, 0.15, "triangle", 0.05);
+      window.startGame();
     });
     levelGrid.appendChild(card);
   });
@@ -881,14 +917,16 @@ window.addEventListener("touchmove", (e) => { if (isDrawing) e.preventDefault();
 window.addEventListener("touchend", endDraw);
 
 // UI Button Handlers
-btnStart.addEventListener("click", () => {
+window.startGame = function startGame() {
   overlayMenu.classList.add("hidden");
   hudTop.classList.remove("hidden");
   hudBottom.classList.remove("hidden");
   isPlaying = true;
   loadLevel(currentLevelIdx, true);
   playChime(523.25, 0.25, "sine", 0.08);
-});
+};
+
+btnStart.addEventListener("click", window.startGame);
 
 btnReset.addEventListener("click", () => {
   loadLevel(currentLevelIdx, true);
