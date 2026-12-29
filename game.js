@@ -12,6 +12,7 @@ const hudTop = document.getElementById("hud-top");
 const hudBottom = document.getElementById("hud-bottom");
 const levelSubtitle = document.getElementById("level-subtitle");
 const specimenCountEl = document.getElementById("specimen-count");
+const lifelinesEl = document.getElementById("lifelines-display");
 const inkBarEl = document.getElementById("ink-bar");
 const territoryBarEl = document.getElementById("territory-bar");
 const territoryPctEl = document.getElementById("territory-pct");
@@ -175,7 +176,7 @@ const LEVELS = [
     id: 2,
     name: "Bioluminescent Cavern",
     biome: "Teal & Violet Grotto",
-    hint: "Lumina Spores pulse in the dark. Survey all 5 glowing fungi while dodging Grotto Moths.",
+    hint: "Activate Plant Switches 1 → 2 → 3 in order to unlock the Specimen Chamber! Avoid Guard Lanterns.",
     palette: {
       bgTop: "#0e2938",
       bgMid: "#13364a",
@@ -212,6 +213,12 @@ const LEVELS = [
       { x: 0.18, y: 0.80, name: "Crystal Fern", color: "#56cfe1" },
       { x: 0.82, y: 0.78, name: "Starlight Lily", color: "#ffd166" },
     ],
+    plantSwitches: [
+      { x: 0.26, y: 0.42, order: 1, color: "#80ffdb" },
+      { x: 0.50, y: 0.68, order: 2, color: "#56cfe1" },
+      { x: 0.74, y: 0.42, order: 3, color: "#c77dff" },
+    ],
+    specimenChamber: { x: 0.50, y: 0.20 },
   },
   {
     id: 3,
@@ -256,6 +263,8 @@ let currentLevelIdx = 0;
 let isPlaying = false;
 let isDrawing = false;
 let ink = 100;
+let lifelines = 3;
+let invulnTimer = 0;
 let trail = [];
 let trailSparkles = [];
 let ripples = [];
@@ -266,6 +275,9 @@ let grasses = [];
 let bgFlowers = [];
 let specimens = [];
 let rareSpecimens = [];
+let plantSwitches = [];
+let nextSwitchOrder = 1;
+let specimenChamber = null;
 let hazards = [];
 let enemies = [];
 let magicalKeys = [];
@@ -428,6 +440,17 @@ function loadLevel(idx, resetStats = true) {
     phase: i * 1.2,
   }));
 
+  plantSwitches = (lvl.plantSwitches || []).map((sw) => ({
+    ...sw,
+    px: sw.x * w,
+    py: sw.y * h,
+    activated: false,
+  }));
+  nextSwitchOrder = 1;
+  specimenChamber = lvl.specimenChamber
+    ? { px: lvl.specimenChamber.x * w, py: lvl.specimenChamber.y * h, unlocked: false, openProgress: 0 }
+    : null;
+
   hazards = lvl.hazards.map((hz) => ({
     ...hz,
     px: hz.x * w,
@@ -481,6 +504,8 @@ function loadLevel(idx, resetStats = true) {
 
   if (resetStats) {
     ink = lvl.inkMax;
+    lifelines = 3;
+    invulnTimer = 0;
     lastAreaCm2 = 0;
     capturedAreaPx = 0;
     totalLoops = 0;
@@ -511,6 +536,7 @@ function updateHUD() {
   const totalSpecimens = rareSpecimens.length > 0 ? rareSpecimens.length : specimens.length;
   const territoryPct = getTerritoryPct();
   levelSubtitle.textContent = `Level ${currentLevelIdx + 1}: ${lvl.name}`;
+  lifelinesEl.textContent = "♥".repeat(Math.max(0, lifelines)) + "♡".repeat(Math.max(0, 3 - lifelines));
   specimenCountEl.textContent = `${collected} / ${totalSpecimens}`;
   inkBarEl.style.width = `${Math.max(0, (ink / lvl.inkMax) * 100)}%`;
   territoryBarEl.style.width = `${Math.min(100, (territoryPct / lvl.targetTerritory) * 100)}%`;
@@ -962,6 +988,59 @@ function drawRareSpecimen(rs, t) {
   ctx.restore();
 }
 
+// Draw Interactive Plant Switch & Locked Specimen Chamber (Level 3)
+function drawPlantSwitch(sw, isNext, t) {
+  ctx.save();
+  ctx.translate(sw.px, sw.py);
+
+  if (isNext && !sw.activated) {
+    const pulse = 20 + Math.sin(t * 5) * 4;
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.fillStyle = sw.activated ? "#4fd19b" : sw.color;
+  ctx.globalAlpha = sw.activated ? 0.95 : 0.65;
+  ctx.beginPath();
+  ctx.arc(0, 0, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#102820";
+  ctx.font = "bold 12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(sw.activated ? "✓" : `${sw.order}`, 0, 1);
+
+  ctx.restore();
+}
+
+function drawSpecimenChamber(ch) {
+  if (!ch) return;
+  ctx.save();
+  ctx.translate(ch.px, ch.py);
+
+  ctx.strokeStyle = ch.unlocked ? "#80ffdb" : "#56cfe1";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(-26, -18, 52, 36);
+
+  const slide = ch.openProgress * 24;
+  ctx.fillStyle = "rgba(86, 207, 225, 0.28)";
+  ctx.fillRect(-24 - slide, -16, 23, 32);
+  ctx.fillRect(1 + slide, -16, 23, 32);
+
+  ctx.fillStyle = "#f4efe6";
+  ctx.font = "600 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(ch.unlocked ? "CHAMBER OPEN!" : "LOCKED CHAMBER", 0, -24);
+
+  ctx.restore();
+}
+
 function drawHazard(hz, t) {
   ctx.save();
   ctx.translate(hz.px, hz.py);
@@ -1035,7 +1114,85 @@ function drawEnemy(en, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Forest Guardian (Level 2)
+// Draw Human Greenhouse Guard with Glowing Lantern Light
+function drawGuardMan(en, t) {
+  const walk = Math.sin(t * 7) * 4;
+  const lightAngle = en.lightAngle || 0;
+  const lightRange = en.warnR || 85;
+  const spread = 0.48;
+
+  ctx.save();
+  ctx.translate(en.px, en.py);
+
+  // Sweeping Lantern Light Cone
+  ctx.save();
+  ctx.rotate(lightAngle);
+  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
+  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.55)" : "rgba(255, 230, 140, 0.42)");
+  coneGrad.addColorStop(1, "rgba(255, 230, 140, 0)");
+  ctx.fillStyle = coneGrad;
+  ctx.beginPath();
+  ctx.moveTo(8, 0);
+  ctx.arc(8, 0, lightRange, -spread, spread);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Guard Body (Man in Greenhouse Coat)
+  ctx.fillStyle = "#2d6a4f";
+  ctx.beginPath();
+  ctx.arc(0, 0, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Animated Feet
+  ctx.fillStyle = "#1b1b1b";
+  ctx.beginPath();
+  ctx.ellipse(walk, 10, 4, 2.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(-walk, -10, 4, 2.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Head & Keeper Cap
+  ctx.fillStyle = "#f1c27d";
+  ctx.beginPath();
+  ctx.arc(0, -2, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#1b4332";
+  ctx.beginPath();
+  ctx.arc(0, -4, 7, Math.PI, 0);
+  ctx.fill();
+
+  // Handheld Glowing Lantern
+  const lx = Math.cos(lightAngle) * 14;
+  const ly = Math.sin(lightAngle) * 14;
+  ctx.fillStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
+  ctx.beginPath();
+  ctx.arc(lx, ly, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (en.alert > 0.15) {
+    ctx.fillStyle = "#ff6b6b";
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("⚠ LIGHT!", 0, -20);
+  }
+
+  ctx.restore();
+}
+
+// Check if player touches guard's lantern light cone
+function playerInGuardLight(px, py, en) {
+  const dx = px - en.px;
+  const dy = py - en.py;
+  const dist = Math.hypot(dx, dy);
+  const range = en.warnR || 85;
+  if (dist > range) return false;
+  const angleToPlayer = Math.atan2(dy, dx);
+  let diff = angleToPlayer - (en.lightAngle || 0);
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  return Math.abs(diff) < 0.48;
+}
 function drawGuardian(en, t) {
   const bob = Math.sin(t * 2.5) * 3;
   ctx.save();
@@ -1412,8 +1569,12 @@ function loop(timestamp) {
     ctx.fill();
   }
 
-  // Update patrolling enemies
+  // Update patrolling enemies & Greenhouse Guards
+  if (invulnTimer > 0) invulnTimer = Math.max(0, invulnTimer - dt);
+
   enemies.forEach((en) => {
+    const prevX = en.px;
+    const prevY = en.py;
     if (en.pattern === "orbit") {
       en.t += en.speed * dt;
       en.px = en.cx * w + Math.cos(en.t) * (en.rx * w);
@@ -1435,22 +1596,23 @@ function loop(timestamp) {
       en.px = en.x1px + (en.x2px - en.x1px) * smoothT;
       en.py = en.y1px + (en.y2px - en.y1px) * smoothT;
     }
+    en.lightAngle = Math.atan2(en.py - prevY, en.px - prevX);
     en.alert = Math.max(0, en.alert - dt * 1.5);
 
-    const distToPlayer = Math.hypot(player.x - en.px, player.y - en.py);
-    if (isPlaying && en.warnR && distToPlayer < en.warnR) {
-      en.alert = Math.max(en.alert, 0.75);
-    }
-
-    if (isPlaying && isDrawing && distToPlayer < en.detectR) {
+    if (isPlaying && invulnTimer <= 0 && playerInGuardLight(player.x, player.y, en)) {
       en.alert = 1.0;
-      disruptTrail(en.px, en.py, 12);
+      invulnTimer = 1.5;
+      lifelines = Math.max(0, lifelines - 1);
+      disruptTrail(player.x, player.y, 10);
+      if (lifelines <= 0) {
+        loadLevel(currentLevelIdx, true);
+      }
     }
   });
 
   hazards.forEach((hz) => drawHazard(hz, animTime));
   specimens.forEach((s) => drawSpecimen(s, animTime));
-  enemies.forEach((en) => (en.type === "guardian" ? drawGuardian(en, animTime) : drawEnemy(en, animTime)));
+  enemies.forEach((en) => drawGuardMan(en, animTime));
 
   // Level 3 Rare Botanical Specimens (touch to collect)
   if (rareSpecimens.length > 0) {
@@ -1474,6 +1636,33 @@ function loop(timestamp) {
       }
       drawRareSpecimen(rs, animTime);
     });
+  }
+
+  // Level 3 Interactive Plant Switches & Specimen Chamber
+  if (plantSwitches.length > 0) {
+    plantSwitches.forEach((sw) => {
+      if (isPlaying && !sw.activated && Math.hypot(player.x - sw.px, player.y - sw.py) < 24) {
+        if (sw.order === nextSwitchOrder) {
+          sw.activated = true;
+          nextSwitchOrder++;
+          spawnRipple(sw.px, sw.py, "#4fd19b", 75);
+          playChime(523.25 + sw.order * 90, 0.28, "sine", 0.1);
+        }
+      }
+      drawPlantSwitch(sw, sw.order === nextSwitchOrder, animTime);
+    });
+
+    if (specimenChamber) {
+      if (nextSwitchOrder > plantSwitches.length && !specimenChamber.unlocked) {
+        specimenChamber.unlocked = true;
+        spawnRipple(specimenChamber.px, specimenChamber.py, "#80ffdb", 110);
+        playChime(880, 0.45, "sine", 0.12);
+      }
+      if (specimenChamber.unlocked && specimenChamber.openProgress < 1) {
+        specimenChamber.openProgress = Math.min(1, specimenChamber.openProgress + dt * 0.9);
+      }
+      drawSpecimenChamber(specimenChamber);
+    }
   }
 
   // Level 2 Magical Keys & Ancient Forest Gate
