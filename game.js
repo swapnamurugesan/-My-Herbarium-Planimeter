@@ -256,6 +256,12 @@ const LEVELS = [
       { pattern: "orbit", cx: 0.32, cy: 0.52, rx: 0.14, ry: 0.12, speed: 0.75, detectR: 46, warnR: 80, bodyR: 13, color: "#ffd166", name: "Kingdom Guard" },
       { pattern: "figure8", cx: 0.68, cy: 0.48, rx: 0.15, ry: 0.13, speed: 0.65, detectR: 46, warnR: 80, bodyR: 13, color: "#80ffdb", name: "Royal Keeper" },
     ],
+    ancientRelics: [
+      { x: 0.14, y: 0.18, name: "Sun Chalice", color: "#ffd166" },
+      { x: 0.86, y: 0.18, name: "Jade Crown", color: "#80ffdb" },
+      { x: 0.14, y: 0.82, name: "Flora Seal", color: "#ff9ebb" },
+      { x: 0.86, y: 0.82, name: "Elder Scroll", color: "#c77dff" },
+    ],
   },
 ];
 
@@ -276,6 +282,7 @@ let grasses = [];
 let bgFlowers = [];
 let specimens = [];
 let rareSpecimens = [];
+let ancientRelics = [];
 let plantSwitches = [];
 let nextSwitchOrder = 1;
 let specimenChamber = null;
@@ -442,6 +449,14 @@ function loadLevel(idx, resetStats = true) {
     phase: i * 1.2,
   }));
 
+  ancientRelics = (lvl.ancientRelics || []).map((ar, i) => ({
+    ...ar,
+    px: ar.x * w,
+    py: ar.y * h,
+    collected: false,
+    phase: i * 1.4,
+  }));
+
   plantSwitches = (lvl.plantSwitches || []).map((sw) => ({
     ...sw,
     px: sw.x * w,
@@ -535,8 +550,14 @@ function updateHUD() {
   const lvl = LEVELS[currentLevelIdx];
   const collected = rareSpecimens.length > 0
     ? rareSpecimens.filter((rs) => rs.collected).length
-    : specimens.filter((s) => s.collected).length;
-  const totalSpecimens = rareSpecimens.length > 0 ? rareSpecimens.length : specimens.length;
+    : ancientRelics.length > 0
+      ? ancientRelics.filter((ar) => ar.collected).length
+      : specimens.filter((s) => s.collected).length;
+  const totalSpecimens = rareSpecimens.length > 0
+    ? rareSpecimens.length
+    : ancientRelics.length > 0
+      ? ancientRelics.length
+      : specimens.length;
   const territoryPct = getTerritoryPct();
   levelSubtitle.textContent = `Level ${currentLevelIdx + 1}: ${lvl.name}`;
   lifelinesEl.textContent = "♥".repeat(Math.max(0, lifelines)) + "♡".repeat(Math.max(0, 3 - lifelines));
@@ -1102,6 +1123,35 @@ function drawSpecimenChamber(ch) {
   ctx.font = "600 10px sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(ch.unlocked ? "CHAMBER OPEN!" : "LOCKED CHAMBER", 0, -24);
+
+  ctx.restore();
+}
+
+// Draw Hidden Ancient Botanical Relic (Level 4)
+function drawAncientRelic(ar, t) {
+  if (ar.collected) return;
+  const bob = Math.sin(t * 2.6 + ar.phase) * 4;
+  ctx.save();
+  ctx.translate(ar.px, ar.py + bob);
+
+  const glowR = 26 + Math.sin(t * 3.8 + ar.phase) * 4;
+  const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, glowR);
+  glow.addColorStop(0, `${ar.color}99`);
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.rotate(t * 0.9);
+  ctx.strokeStyle = ar.color;
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(-8, -8, 16, 16);
+
+  ctx.fillStyle = "#f4efe6";
+  ctx.beginPath();
+  ctx.arc(0, 0, 4, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.restore();
 }
@@ -1729,6 +1779,30 @@ function loop(timestamp) {
       }
       drawSpecimenChamber(specimenChamber);
     }
+  }
+
+  // Level 4 Hidden Ancient Botanical Relics
+  if (ancientRelics.length > 0) {
+    ancientRelics.forEach((ar) => {
+      if (isPlaying && !ar.collected && Math.hypot(player.x - ar.px, player.y - ar.py) < 28) {
+        ar.collected = true;
+        spawnRipple(ar.px, ar.py, ar.color, 90);
+        playChime(783.99, 0.35, "sine", 0.11);
+        for (let i = 0; i < 12; i++) {
+          trailSparkles.push({
+            x: ar.px,
+            y: ar.py,
+            vx: (Math.random() - 0.5) * 85,
+            vy: (Math.random() - 0.5) * 85,
+            life: 0.75,
+            maxLife: 0.75,
+            r: 2.5 + Math.random() * 2,
+          });
+        }
+        updateHUD();
+      }
+      drawAncientRelic(ar, animTime);
+    });
   }
 
   // Level 2 Magical Keys & Ancient Forest Gate
