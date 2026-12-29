@@ -126,8 +126,8 @@ const LEVELS = [
       { x: 0.64, y: 0.34, r: 22, name: "Eldritch Thorn" },
     ],
     enemies: [
-      { pattern: "orbit", cx: 0.48, cy: 0.52, rx: 0.16, ry: 0.14, speed: 1.15, detectR: 52, bodyR: 13, color: "#c77dff", name: "Forest Wisp" },
-      { pattern: "figure8", cx: 0.70, cy: 0.62, rx: 0.14, ry: 0.12, speed: 0.95, detectR: 50, bodyR: 12, color: "#ff758f", name: "Shadow Sprite" },
+      { type: "guardian", pattern: "orbit", cx: 0.48, cy: 0.52, rx: 0.16, ry: 0.14, speed: 0.65, detectR: 44, warnR: 78, bodyR: 14, color: "#5ce1e6", name: "Elder Guardian" },
+      { type: "guardian", pattern: "figure8", cx: 0.70, cy: 0.62, rx: 0.14, ry: 0.12, speed: 0.55, detectR: 42, warnR: 74, bodyR: 13, color: "#c77dff", name: "Moss Sentinel" },
     ],
     magicalKeys: [
       { x: 0.16, y: 0.24, color: "#ffd166" },
@@ -898,6 +898,71 @@ function drawEnemy(en, t) {
   ctx.restore();
 }
 
+// Draw Unique Animated Forest Guardian (Level 2)
+function drawGuardian(en, t) {
+  const bob = Math.sin(t * 2.5) * 3;
+  ctx.save();
+  ctx.translate(en.px, en.py + bob);
+
+  // Outer glowing warning aura when noticing player
+  if (en.alert > 0.05) {
+    const warnGrad = ctx.createRadialGradient(0, 0, en.detectR * 0.5, 0, 0, en.warnR || 75);
+    warnGrad.addColorStop(0, `rgba(255, 209, 102, ${0.35 * en.alert})`);
+    warnGrad.addColorStop(1, "rgba(255, 107, 107, 0)");
+    ctx.fillStyle = warnGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, en.warnR || 75, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Detection Zone
+  const pulse = Math.sin(t * 3.5) * 2.5;
+  ctx.fillStyle = en.alert > 0.1 ? "rgba(255, 209, 102, 0.2)" : "rgba(92, 225, 230, 0.1)";
+  ctx.beginPath();
+  ctx.arc(0, 0, en.detectR + pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = en.alert > 0.1 ? "rgba(255, 209, 102, 0.85)" : "rgba(92, 225, 230, 0.45)";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.arc(0, 0, en.detectR + pulse, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Rotating Rune Halo
+  ctx.save();
+  ctx.rotate(t * 1.2);
+  ctx.strokeStyle = en.alert > 0.1 ? "#ffd166" : en.color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, en.bodyR + 5, 0, Math.PI * 1.4);
+  ctx.stroke();
+  ctx.restore();
+
+  // Guardian Body & Mossy Crown
+  ctx.fillStyle = "#1b4332";
+  ctx.beginPath();
+  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = en.alert > 0.1 ? "#ffd166" : en.color;
+  ctx.beginPath();
+  ctx.arc(-4.5, -2, 2.5, 0, Math.PI * 2);
+  ctx.arc(4.5, -2, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Glowing Warning Indicator
+  if (en.alert > 0.15) {
+    ctx.fillStyle = "#ffd166";
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("!", 0, -en.bodyR - 10);
+  }
+
+  ctx.restore();
+}
+
 // Draw Glowing Hidden Magical Key
 function drawMagicalKey(k, t) {
   if (k.collected) return;
@@ -1152,15 +1217,20 @@ function loop(timestamp) {
     }
     en.alert = Math.max(0, en.alert - dt * 1.5);
 
-    if (isPlaying && isDrawing && Math.hypot(player.x - en.px, player.y - en.py) < en.detectR) {
+    const distToPlayer = Math.hypot(player.x - en.px, player.y - en.py);
+    if (isPlaying && en.warnR && distToPlayer < en.warnR) {
+      en.alert = Math.max(en.alert, 0.75);
+    }
+
+    if (isPlaying && isDrawing && distToPlayer < en.detectR) {
       en.alert = 1.0;
-      disruptTrail(en.px, en.py, 16);
+      disruptTrail(en.px, en.py, 12);
     }
   });
 
   hazards.forEach((hz) => drawHazard(hz, animTime));
   specimens.forEach((s) => drawSpecimen(s, animTime));
-  enemies.forEach((en) => drawEnemy(en, animTime));
+  enemies.forEach((en) => (en.type === "guardian" ? drawGuardian(en, animTime) : drawEnemy(en, animTime)));
 
   // Level 2 Magical Keys & Ancient Forest Gate
   if (magicalKeys.length > 0) {
