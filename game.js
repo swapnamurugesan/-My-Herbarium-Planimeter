@@ -1142,58 +1142,6 @@ function drawRareSpecimen(rs, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 // Draw Interactive Plant Switch & Locked Specimen Chamber (Level 3)
 function drawPlantSwitch(sw, isNext, t) {
@@ -1226,58 +1174,6 @@ function drawPlantSwitch(sw, isNext, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 function drawSpecimenChamber(ch) {
   if (!ch) return;
@@ -1301,58 +1197,6 @@ function drawSpecimenChamber(ch) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 // Draw Hidden Ancient Botanical Relic (Level 4)
 function drawAncientRelic(ar, t) {
@@ -1383,58 +1227,6 @@ function drawAncientRelic(ar, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 function drawHazard(hz, t) {
   ctx.save();
@@ -1461,58 +1253,6 @@ function drawHazard(hz, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 function drawEnemy(en, t) {
   ctx.save();
@@ -1562,58 +1302,6 @@ function drawEnemy(en, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 // Draw Human Greenhouse Guard with Glowing Lantern Light
 function drawGuardMan(en, t) {
@@ -1681,58 +1369,6 @@ function drawGuardMan(en, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 // Check if player touches guard's lantern light cone
 function playerInGuardLight(px, py, en) {
@@ -1811,58 +1447,6 @@ function drawGuardian(en, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 // Draw Glowing Hidden Magical Key
 function drawMagicalKey(k, t) {
@@ -1896,58 +1480,6 @@ function drawMagicalKey(k, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 // Draw Ancient Forest Gate with Opening Animation
 function drawForestGate(gate, keysCollected, totalKeys, t) {
@@ -1991,58 +1523,6 @@ function drawForestGate(gate, keysCollected, totalKeys, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 // Draw Collectible Magical Seed (Level 2)
 function drawMagicalSeed(sd, t) {
@@ -2068,58 +1548,6 @@ function drawMagicalSeed(sd, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 // Draw Marked Planting Spot & Growing Magical Tree (Level 2)
 function drawPlantingSpot(sp, t) {
@@ -2180,58 +1608,6 @@ function drawPlantingSpot(sp, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 // Draw Animated Botanical Explorer (Walking, Running, Turning)
 function drawPlayerExplorer(lvl, t) {
@@ -2286,58 +1662,6 @@ function drawPlayerExplorer(lvl, t) {
   ctx.restore();
 }
 
-// Draw Unique Animated Kingdom Guardian (Level 4)
-function drawKingdomGuardian(en, t) {
-  const walk = Math.sin(t * 7.5) * 4.5;
-  const lightAngle = en.lightAngle || 0;
-  const lightRange = en.warnR || 86;
-  const spread = 0.5;
-
-  ctx.save();
-  ctx.translate(en.px, en.py);
-
-  // Sweeping Royal Staff Light Cone
-  ctx.save();
-  ctx.rotate(lightAngle);
-  const coneGrad = ctx.createRadialGradient(10, 0, 4, 10, 0, lightRange);
-  coneGrad.addColorStop(0, en.alert > 0.1 ? "rgba(255, 107, 107, 0.58)" : "rgba(128, 255, 219, 0.38)");
-  coneGrad.addColorStop(1, "rgba(128, 255, 219, 0)");
-  ctx.fillStyle = coneGrad;
-  ctx.beginPath();
-  ctx.moveTo(8, 0);
-  ctx.arc(8, 0, lightRange, -spread, spread);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
-  // Royal Cloak & Animated Stride
-  ctx.fillStyle = "#1b4332";
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffd166";
-  ctx.beginPath();
-  ctx.ellipse(walk, 11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.ellipse(-walk, -11, 4, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Golden Crown Halo
-  ctx.strokeStyle = en.alert > 0.1 ? "#ff6b6b" : "#ffd166";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, en.bodyR + 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (en.alert > 0.15) {
-    ctx.fillStyle = "#ff6b6b";
-    ctx.font = "bold 13px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("⚠ GUARDIAN!", 0, -24);
-  }
-
-  ctx.restore();
-}
 
 // Smooth angle interpolation
 function lerpAngle(a, b, t) {
